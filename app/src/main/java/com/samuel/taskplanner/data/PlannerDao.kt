@@ -1,0 +1,53 @@
+package com.samuel.taskplanner.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface PlannerDao {
+    @Query("SELECT * FROM tasks")
+    fun observeTasks(): Flow<List<TaskEntity>>
+
+    @Query("SELECT * FROM subtasks ORDER BY position, id")
+    fun observeSubtasks(): Flow<List<SubtaskEntity>>
+
+    @Query("SELECT * FROM categories ORDER BY id")
+    fun observeCategories(): Flow<List<CategoryEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTask(task: TaskEntity): Long
+
+    @Update
+    suspend fun updateTask(task: TaskEntity)
+
+    @Query("DELETE FROM tasks WHERE id = :id")
+    suspend fun deleteTask(id: Long)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSubtasks(list: List<SubtaskEntity>)
+
+    @Query("DELETE FROM subtasks WHERE taskId = :taskId")
+    suspend fun deleteSubtasksOf(taskId: Long)
+
+    @Query("UPDATE tasks SET completedAt = :at, progress = :progress WHERE id = :id")
+    suspend fun setCompletion(id: Long, at: Long?, progress: Int)
+
+    @Query("UPDATE tasks SET starred = :starred WHERE id = :id")
+    suspend fun setStar(id: Long, starred: Boolean)
+
+    @Insert
+    suspend fun insertCategory(category: CategoryEntity): Long
+
+    @Update
+    suspend fun updateCategory(category: CategoryEntity)
+
+    @Query("DELETE FROM categories WHERE id = :id")
+    suspend fun deleteCategory(id: Long)
+
+    @Query("UPDATE tasks SET categoryId = NULL WHERE categoryId = :id")
+    suspend fun clearCategory(id: Long)
+}
