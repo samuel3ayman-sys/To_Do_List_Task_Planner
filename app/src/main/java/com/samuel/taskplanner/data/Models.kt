@@ -66,6 +66,6 @@ data class TaskItem(
         get() = when {
             task.completedAt != null -> 100
             subtasks.isNotEmpty() -> subtasks.count { it.done } * 100 / subtasks.size
-            else -> task.progress
+            else -> 0
         }
 }

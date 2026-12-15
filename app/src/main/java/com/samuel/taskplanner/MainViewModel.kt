@@ -57,6 +57,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun setSubtaskDone(id: Long, done: Boolean) {
+        viewModelScope.launch { dao.setSubtaskDone(id, done) }
+    }
+
+    fun moveTask(id: Long, date: String?) {
+        viewModelScope.launch { dao.setDueDate(id, date) }
+    }
+
     fun setStar(id: Long, starred: Boolean) {
         viewModelScope.launch { dao.setStar(id, starred) }
     }

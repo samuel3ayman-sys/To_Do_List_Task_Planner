@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -36,7 +37,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -84,7 +84,6 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, onClose: () -> Unit) {
     var starred by rememberSaveable { mutableStateOf(existing?.task?.starred ?: false) }
     var dueDate by rememberSaveable { mutableStateOf(existing?.task?.dueDate) }
     var dueMinutes by rememberSaveable { mutableStateOf(existing?.task?.dueMinutes) }
-    var progress by rememberSaveable { mutableIntStateOf(existing?.task?.progress ?: 0) }
     var newSub by rememberSaveable { mutableStateOf("") }
     var nextKey by remember { mutableLongStateOf(1L) }
     val subs = remember {
@@ -105,13 +104,7 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, onClose: () -> Unit) {
     }
 
     fun save() {
-        val now = System.currentTimeMillis()
-        val hasSubs = subs.isNotEmpty()
-        val completedAt: Long? = when {
-            hasSubs -> existing?.task?.completedAt
-            progress >= 100 -> existing?.task?.completedAt ?: now
-            else -> null
-        }
+        val completedAt: Long? = existing?.task?.completedAt
         val base = existing?.task ?: TaskEntity(title = "")
         val task = base.copy(
             title = title.trim(),
@@ -121,7 +114,7 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, onClose: () -> Unit) {
             starred = starred,
             dueDate = dueDate,
             dueMinutes = if (dueDate != null) dueMinutes else null,
-            progress = if (completedAt != null) 100 else if (hasSubs) 0 else progress,
+            progress = if (completedAt != null) 100 else 0,
             completedAt = completedAt
         )
         vm.saveTask(
@@ -132,7 +125,7 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, onClose: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            GradientTopBar(
                 title = {
                     Text(stringResource(if (existing == null) R.string.new_task else R.string.edit_task))
                 },
@@ -155,7 +148,11 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, onClose: () -> Unit) {
                             save()
                             onClose()
                         },
-                        enabled = title.isNotBlank()
+                        enabled = title.isNotBlank(),
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = Color.White,
+                            disabledContentColor = Color.White.copy(alpha = 0.5f)
+                        )
                     ) {
                         Text(stringResource(R.string.save))
                     }
@@ -212,16 +209,16 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, onClose: () -> Unit) {
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FilterChip(
+                BigFilterChip(
                     selected = categoryId == null,
-                    onClick = { categoryId = null },
-                    label = { Text(stringResource(R.string.no_category)) }
+                    label = stringResource(R.string.no_category),
+                    onClick = { categoryId = null }
                 )
                 categories.forEach { c ->
-                    FilterChip(
+                    BigFilterChip(
                         selected = categoryId == c.id,
-                        onClick = { categoryId = c.id },
-                        label = { Text(c.emoji + " " + c.name) }
+                        label = c.emoji + " " + c.name,
+                        onClick = { categoryId = c.id }
                     )
                 }
             }
@@ -246,26 +243,6 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, onClose: () -> Unit) {
                         Text(stringResource(R.string.remove_date))
                     }
                 }
-            }
-
-            Text(stringResource(R.string.progress), style = MaterialTheme.typography.titleSmall)
-            if (subs.isEmpty()) {
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf(0, 25, 50, 75, 100).forEach { p ->
-                        FilterChip(
-                            selected = progress == p,
-                            onClick = { progress = p },
-                            label = { Text(if (p == 100) stringResource(R.string.done) else "$p%") }
-                        )
-                    }
-                }
-            } else {
-                val pct = subs.count { it.done } * 100 / subs.size
-                Text("$pct%", style = MaterialTheme.typography.bodyMedium)
-                LinearProgressIndicator(progress = { pct / 100f }, modifier = Modifier.fillMaxWidth())
             }
 
             Text(stringResource(R.string.subtasks), style = MaterialTheme.typography.titleSmall)

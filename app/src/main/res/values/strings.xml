@@ -58,4 +58,16 @@
     <string name="me_soon">Your daily progress arrives in the next version.</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_more">Themes, languages, sounds, the widget and more arrive in later versions.</string>
+
+    <string name="search">Search</string>
+    <string name="edit">Edit</string>
+    <string name="details_title">Task details</string>
+    <string name="no_due">No due date</string>
+    <string name="status_done">Completed</string>
+    <string name="move_title">Move to another day</string>
+    <string name="next_week">Next week</string>
+    <string name="pick_date">Pick a date</string>
+    <string name="no_date">No date</string>
+    <string name="mark_done">Mark as done</string>
+    <string name="mark_undone">Mark as not done</string>
 </resources>

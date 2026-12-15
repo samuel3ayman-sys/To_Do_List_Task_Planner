@@ -36,6 +36,12 @@ interface PlannerDao {
     @Query("UPDATE tasks SET completedAt = :at, progress = :progress WHERE id = :id")
     suspend fun setCompletion(id: Long, at: Long?, progress: Int)
 
+    @Query("UPDATE subtasks SET done = :done WHERE id = :id")
+    suspend fun setSubtaskDone(id: Long, done: Boolean)
+
+    @Query("UPDATE tasks SET dueDate = :date WHERE id = :id")
+    suspend fun setDueDate(id: Long, date: String?)
+
     @Query("UPDATE tasks SET starred = :starred WHERE id = :id")
     suspend fun setStar(id: Long, starred: Boolean)
 

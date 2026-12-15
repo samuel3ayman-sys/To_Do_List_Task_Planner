@@ -8,44 +8,42 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
@@ -68,6 +66,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -86,18 +85,23 @@ import kotlin.math.sin
 private const val FILTER_ALL = -1L
 private const val FILTER_STARRED = -2L
 
+private val GREEN = Color(0xFF2E9E5B)
+private val RED = Color(0xFFD64545)
+private val AMBER = Color(0xFFFFB300)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TasksScreen(
     vm: MainViewModel,
     snackbar: SnackbarHostState,
+    query: String,
     onOpen: (Long) -> Unit,
+    onEdit: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val items by vm.items.collectAsStateWithLifecycle()
     val categories by vm.categories.collectAsStateWithLifecycle()
     var subTab by rememberSaveable { mutableIntStateOf(0) }
-    var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableLongStateOf(FILTER_ALL) }
     var completing by remember { mutableStateOf(setOf<Long>()) }
     var showCategories by remember { mutableStateOf(false) }
@@ -137,6 +141,9 @@ fun TasksScreen(
         }
     }
 
+    val todoCount = items.count { it.task.completedAt == null }
+    val doneCount = items.size - todoCount
+
     val shown = remember(items, query, filter, subTab, categories) {
         val q = query.trim().lowercase()
         val names = categories.associate { it.id to it.name.lowercase() }
@@ -168,58 +175,42 @@ fun TasksScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        TabRow(selectedTabIndex = subTab) {
-            Tab(selected = subTab == 0, onClick = { subTab = 0 }, text = { Text(stringResource(R.string.todo)) })
-            Tab(selected = subTab == 1, onClick = { subTab = 1 }, text = { Text(stringResource(R.string.done)) })
-        }
-
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            placeholder = { Text(stringResource(R.string.search_hint)) },
-            singleLine = true,
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            trailingIcon = {
-                if (query.isNotEmpty()) {
-                    IconButton(onClick = { query = "" }) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear))
-                    }
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+        SegmentedTabs(
+            selected = subTab,
+            todoLabel = stringResource(R.string.todo) + "  " + todoCount,
+            doneLabel = stringResource(R.string.done) + "  " + doneCount,
+            onSelect = { subTab = it }
         )
 
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item {
-                FilterChip(
+                BigFilterChip(
                     selected = filter == FILTER_ALL,
-                    onClick = { filter = FILTER_ALL },
-                    label = { Text(stringResource(R.string.filter_all)) }
+                    label = stringResource(R.string.filter_all),
+                    onClick = { filter = FILTER_ALL }
                 )
             }
             item {
-                FilterChip(
+                BigFilterChip(
                     selected = filter == FILTER_STARRED,
-                    onClick = { filter = FILTER_STARRED },
-                    label = { Text("\u2605 " + stringResource(R.string.filter_starred)) }
+                    label = "\u2605 " + stringResource(R.string.filter_starred),
+                    onClick = { filter = FILTER_STARRED }
                 )
             }
             items(categories, key = { it.id }) { c ->
-                FilterChip(
+                BigFilterChip(
                     selected = filter == c.id,
-                    onClick = { filter = c.id },
-                    label = { Text(c.emoji + " " + c.name) }
+                    label = c.emoji + " " + c.name,
+                    onClick = { filter = c.id }
                 )
             }
             item {
-                AssistChip(
-                    onClick = { showCategories = true },
-                    label = { Text(stringResource(R.string.edit_categories)) }
+                ActionChip(
+                    label = stringResource(R.string.edit_categories),
+                    onClick = { showCategories = true }
                 )
             }
         }
@@ -231,17 +222,21 @@ fun TasksScreen(
                     subTab == 1 -> R.string.empty_done
                     else -> R.string.empty_todo
                 }
-                Text(
-                    stringResource(message),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(32.dp)
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("\u2728", fontSize = 44.sp)
+                    Text(
+                        stringResource(message),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp)
+                    )
+                }
             }
         } else {
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 96.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(shown, key = { it.task.id }) { item ->
                     TaskRow(
@@ -251,6 +246,7 @@ fun TasksScreen(
                         isDoneTab = subTab == 1,
                         onToggle = { if (item.isDone) vm.setDone(item.task.id, false) else complete(item) },
                         onOpen = { onOpen(item.task.id) },
+                        onEdit = { onEdit(item.task.id) },
                         onStar = { vm.setStar(item.task.id, !item.task.starred) },
                         onSwipeRight = { if (item.isDone) vm.setDone(item.task.id, false) else complete(item) },
                         onSwipeLeft = {
@@ -269,6 +265,48 @@ fun TasksScreen(
     }
 }
 
+@Composable
+private fun SegmentedTabs(
+    selected: Int,
+    todoLabel: String,
+    doneLabel: String,
+    onSelect: (Int) -> Unit
+) {
+    val labels = listOf(todoLabel, doneLabel)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(4.dp)
+    ) {
+        labels.forEachIndexed { index, label ->
+            val isSelected = selected == index
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                    .clickable(role = Role.Tab) { onSelect(index) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    label,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isSelected) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TaskRow(
@@ -278,6 +316,7 @@ private fun TaskRow(
     isDoneTab: Boolean,
     onToggle: () -> Unit,
     onOpen: () -> Unit,
+    onEdit: () -> Unit,
     onStar: () -> Unit,
     onSwipeRight: () -> Unit,
     onSwipeLeft: () -> Unit,
@@ -302,16 +341,16 @@ private fun TaskRow(
         backgroundContent = {
             val direction = dismissState.dismissDirection
             val bg = when (direction) {
-                SwipeToDismissBoxValue.StartToEnd -> Color(0xFF2E9E5B)
-                SwipeToDismissBoxValue.EndToStart -> Color(0xFFD64545)
+                SwipeToDismissBoxValue.StartToEnd -> GREEN
+                SwipeToDismissBoxValue.EndToStart -> RED
                 else -> Color.Transparent
             }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(20.dp))
                     .background(bg)
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = 22.dp),
                 contentAlignment = if (direction == SwipeToDismissBoxValue.StartToEnd) {
                     Alignment.CenterStart
                 } else {
@@ -337,84 +376,103 @@ private fun TaskRow(
         val task = item.task
         val due = dueText(task)
         val overdue = isOverdue(task)
-        val percent = item.percent
+        val stripe = if (category != null) Color(category.color) else MaterialTheme.colorScheme.outline
+        val subtaskText = if (item.subtasks.isNotEmpty()) {
+            stringResource(R.string.subtask_count, item.subtasks.count { it.done }, item.subtasks.size)
+        } else {
+            null
+        }
+        val extras = listOfNotNull(
+            category?.let { it.emoji + " " + it.name },
+            subtaskText,
+            if (task.notes.isNotBlank()) "\uD83D\uDCDD" else null
+        )
         Card(
             onClick = onOpen,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Row(
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AnimatedCheck(checked = checked, onToggle = onToggle)
-                Text(task.emoji, fontSize = 24.sp)
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 10.dp)
-                ) {
-                    Text(
-                        task.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        textDecoration = if (checked) TextDecoration.LineThrough else null,
-                        color = if (checked) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        }
+            Column {
+                Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                    Box(
+                        Modifier
+                            .width(6.dp)
+                            .fillMaxHeight()
+                            .background(stripe)
                     )
-                    if (due != null) {
-                        Text(
-                            due,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (overdue) Color(0xFFD64545) else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    val subtaskText = if (item.subtasks.isNotEmpty()) {
-                        stringResource(R.string.subtask_count, item.subtasks.count { it.done }, item.subtasks.size)
-                    } else {
-                        null
-                    }
-                    val extras = listOfNotNull(
-                        category?.let { it.emoji + " " + it.name },
-                        subtaskText,
-                        if (task.notes.isNotBlank()) "\uD83D\uDCDD" else null
-                    )
-                    if (extras.isNotEmpty()) {
-                        Text(
-                            extras.joinToString("  \u2022  "),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    if (!checked && percent in 1..99) {
-                        Row(
-                            modifier = Modifier.padding(top = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 2.dp, end = 2.dp, top = 8.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AnimatedCheck(checked = checked, onToggle = onToggle)
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(stripe.copy(alpha = 0.16f)),
+                            contentAlignment = Alignment.Center
                         ) {
-                            LinearProgressIndicator(
-                                progress = { percent / 100f },
-                                modifier = Modifier.weight(1f).height(5.dp)
-                            )
+                            Text(task.emoji, fontSize = 22.sp)
+                        }
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 10.dp)
+                        ) {
                             Text(
-                                "$percent%",
-                                style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.padding(start = 8.dp)
+                                task.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                textDecoration = if (checked) TextDecoration.LineThrough else null,
+                                color = if (checked) {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                }
+                            )
+                            if (due != null) {
+                                Text(
+                                    due,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = if (overdue) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = if (overdue) RED else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            if (extras.isNotEmpty()) {
+                                Text(
+                                    extras.joinToString("  \u2022  "),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        IconButton(onClick = onEdit, modifier = Modifier.size(40.dp)) {
+                            Icon(
+                                Icons.Default.Edit,
+                                contentDescription = stringResource(R.string.edit),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        IconButton(onClick = onStar, modifier = Modifier.size(40.dp)) {
+                            Text(
+                                if (task.starred) "\u2605" else "\u2606",
+                                fontSize = 24.sp,
+                                color = if (task.starred) AMBER else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                 }
-                IconButton(onClick = onStar) {
-                    Text(
-                        if (task.starred) "\u2605" else "\u2606",
-                        fontSize = 24.sp,
-                        color = if (task.starred) Color(0xFFFFB300) else MaterialTheme.colorScheme.onSurfaceVariant
+                if (item.subtasks.isNotEmpty()) {
+                    ProgressLine(
+                        fraction = item.percent / 100f,
+                        color = if (checked) GREEN else MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -465,7 +523,7 @@ private fun AnimatedCheck(checked: Boolean, onToggle: () -> Unit) {
                 for (i in 0 until 8) {
                     val angle = i * (2.0 * PI / 8.0)
                     drawCircle(
-                        color = if (i % 2 == 0) Color(0xFFFFB300) else primary,
+                        color = if (i % 2 == 0) AMBER else primary,
                         radius = 3.dp.toPx() * (1f - p),
                         center = Offset(c.x + (cos(angle) * reach).toFloat(), c.y + (sin(angle) * reach).toFloat()),
                         alpha = 1f - p
