@@ -6,5 +6,3 @@ local.properties
 *.p12
 *.jks
 github_secret_*.txt
-*.zip
-*.py
