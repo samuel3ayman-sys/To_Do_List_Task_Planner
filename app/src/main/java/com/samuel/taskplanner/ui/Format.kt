@@ -52,7 +52,6 @@ fun offsetLabel(minutes: Int): String = when (minutes) {
     else -> stringResource(R.string.offset_at_time)
 }
 
-@Composable
 fun weekdayShort(dayOfWeekValue: Int): String =
     java.time.DayOfWeek.of(dayOfWeekValue)
         .getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault())
