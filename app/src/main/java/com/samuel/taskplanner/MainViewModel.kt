@@ -1,5 +1,6 @@
 package com.samuel.taskplanner
 
+import com.samuel.taskplanner.widget.TaskWidgetProvider
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,7 +9,9 @@ import com.samuel.taskplanner.data.AppDatabase
 import com.samuel.taskplanner.data.CategoryEntity
 import com.samuel.taskplanner.data.SubtaskEntity
 import com.samuel.taskplanner.data.TaskEntity
+import com.samuel.taskplanner.data.TaskActions
 import com.samuel.taskplanner.data.TaskItem
+import com.samuel.taskplanner.reminders.ReminderScheduler
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -29,10 +32,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private var lastDeleted: TaskItem? = null
+    private val spawned = mutableMapOf<Long, Long>()
+    private val appContext = app.applicationContext
+
+    init {
+        viewModelScope.launch {
+            items.collect { TaskWidgetProvider.refresh(appContext) }
+        }
+    }
+
+    fun addQuickTask(title: String) {
+        val clean = title.trim()
+        if (clean.isNotEmpty()) saveTask(TaskEntity(title = clean), emptyList())
+    }
 
     fun saveTask(task: TaskEntity, subtasks: List<SubtaskEntity>) {
         viewModelScope.launch {
-            db.withTransaction {
+            val savedId = db.withTransaction {
                 val id = if (task.id == 0L) {
                     dao.insertTask(task)
                 } else {
@@ -47,13 +63,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         }
                     )
                 }
+                id
             }
+            dao.getTask(savedId)?.let { ReminderScheduler.schedule(appContext, it) }
         }
     }
 
     fun setDone(id: Long, done: Boolean) {
         viewModelScope.launch {
-            dao.setCompletion(id, if (done) System.currentTimeMillis() else null, if (done) 100 else 0)
+            if (done) {
+                TaskActions.complete(appContext, id)?.let { spawned[id] = it }
+            } else {
+                TaskActions.uncomplete(appContext, id, spawned.remove(id))
+            }
         }
     }
 
@@ -62,7 +84,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun moveTask(id: Long, date: String?) {
-        viewModelScope.launch { dao.setDueDate(id, date) }
+        viewModelScope.launch {
+            dao.setDueDate(id, date)
+            dao.getTask(id)?.let { ReminderScheduler.schedule(appContext, it) }
+        }
     }
 
     fun setStar(id: Long, starred: Boolean) {
@@ -72,6 +97,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun deleteTask(item: TaskItem) {
         viewModelScope.launch {
             lastDeleted = item
+            ReminderScheduler.cancel(appContext, item.task.id)
             dao.deleteTask(item.task.id)
         }
     }
@@ -83,6 +109,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 dao.insertTask(deleted.task)
                 if (deleted.subtasks.isNotEmpty()) dao.insertSubtasks(deleted.subtasks)
             }
+            ReminderScheduler.schedule(appContext, deleted.task)
             lastDeleted = null
         }
     }

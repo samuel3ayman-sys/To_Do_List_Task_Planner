@@ -1,5 +1,6 @@
 package com.samuel.taskplanner.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -28,8 +29,10 @@ data class TaskEntity(
     val progress: Int = 0,
     val completedAt: Long? = null,
     val createdAt: Long = System.currentTimeMillis(),
-    // reserved
+    // reminderMode: 0 none, 1 quiet notification, 2 ringing alarm
     val reminderMode: Int = 0,
+    @ColumnInfo(defaultValue = "0") val reminderOffset: Int = 0,
+    // repeatType: 0 none, 1 daily, 2 weekly (repeatDays mask), 3 monthly, 4 yearly, 5 every N days (repeatInterval)
     val repeatType: Int = 0,
     val repeatInterval: Int = 1,
     val repeatDays: Int = 0,

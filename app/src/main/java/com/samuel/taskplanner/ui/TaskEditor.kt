@@ -1,6 +1,14 @@
 package com.samuel.taskplanner.ui
 
+import com.samuel.taskplanner.settings.AppSettings
 import android.text.format.DateFormat
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,19 +79,34 @@ private data class SubDraft(val key: Long, val title: String, val done: Boolean)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TaskEditor(taskId: Long, vm: MainViewModel, onClose: () -> Unit) {
+fun TaskEditor(taskId: Long, vm: MainViewModel, initialDate: String? = null, onClose: () -> Unit) {
     val items by vm.items.collectAsStateWithLifecycle()
     val categories by vm.categories.collectAsStateWithLifecycle()
     val existing = remember(taskId) { items.firstOrNull { it.task.id == taskId } }
     val context = LocalContext.current
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    fun askNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     var title by rememberSaveable { mutableStateOf(existing?.task?.title ?: "") }
     var notes by rememberSaveable { mutableStateOf(existing?.task?.notes ?: "") }
     var emoji by rememberSaveable { mutableStateOf(existing?.task?.emoji ?: "\uD83D\uDCDD") }
     var categoryId by rememberSaveable { mutableStateOf(existing?.task?.categoryId) }
     var starred by rememberSaveable { mutableStateOf(existing?.task?.starred ?: false) }
-    var dueDate by rememberSaveable { mutableStateOf(existing?.task?.dueDate) }
+    var dueDate by rememberSaveable { mutableStateOf(if (existing != null) existing.task.dueDate else initialDate) }
     var dueMinutes by rememberSaveable { mutableStateOf(existing?.task?.dueMinutes) }
+    var reminderMode by rememberSaveable { mutableIntStateOf(existing?.task?.reminderMode ?: 0) }
+    var reminderOffset by rememberSaveable { mutableIntStateOf(existing?.task?.reminderOffset ?: 0) }
+    var repeatType by rememberSaveable { mutableIntStateOf(existing?.task?.repeatType ?: 0) }
+    var repeatDays by rememberSaveable { mutableIntStateOf(existing?.task?.repeatDays ?: 0) }
+    var intervalText by rememberSaveable {
+        mutableStateOf(if (existing?.task?.repeatType == 5) (existing?.task?.repeatInterval ?: 2).toString() else "2")
+    }
     var newSub by rememberSaveable { mutableStateOf("") }
     var nextKey by remember { mutableLongStateOf(1L) }
     val subs = remember {
@@ -94,6 +117,10 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, onClose: () -> Unit) {
     var showEmoji by remember { mutableStateOf(false) }
     var showDate by remember { mutableStateOf(false) }
     var showTime by remember { mutableStateOf(false) }
+
+    val startVoice = rememberVoiceInput { text ->
+        title = if (title.isBlank()) text else title.trimEnd() + " " + text
+    }
 
     fun addSub() {
         val t = newSub.trim()
@@ -115,8 +142,18 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, onClose: () -> Unit) {
             dueDate = dueDate,
             dueMinutes = if (dueDate != null) dueMinutes else null,
             progress = if (completedAt != null) 100 else 0,
+            reminderMode = if (dueDate != null) reminderMode else 0,
+            reminderOffset = reminderOffset,
+            repeatType = repeatType,
+            repeatInterval = if (repeatType == 5) (intervalText.toIntOrNull()?.coerceIn(1, 365) ?: 1) else 1,
+            repeatDays = if (repeatType == 2) {
+                if (repeatDays == 0) 1 shl ((parseDate(dueDate) ?: LocalDate.now()).dayOfWeek.value - 1) else repeatDays
+            } else {
+                0
+            },
             completedAt = completedAt
         )
+        AppSettings.get(context).bumpEmoji(emoji)
         vm.saveTask(
             task,
             subs.map { SubtaskEntity(taskId = task.id, title = it.title, done = it.done) }
@@ -124,6 +161,7 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, onClose: () -> Unit) {
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             GradientTopBar(
                 title = {
@@ -187,6 +225,9 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, onClose: () -> Unit) {
                     maxLines = 3,
                     modifier = Modifier.weight(1f)
                 )
+                IconButton(onClick = startVoice) {
+                    Text("\uD83C\uDFA4", fontSize = 24.sp)
+                }
                 IconButton(onClick = { starred = !starred }) {
                     Text(
                         if (starred) "\u2605" else "\u2606",
@@ -243,6 +284,97 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, onClose: () -> Unit) {
                         Text(stringResource(R.string.remove_date))
                     }
                 }
+            }
+
+            Text(stringResource(R.string.reminder), style = MaterialTheme.typography.titleSmall)
+            if (dueDate == null) {
+                Text(
+                    stringResource(R.string.reminder_needs_date),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    BigFilterChip(selected = reminderMode == 0, label = stringResource(R.string.reminder_none)) {
+                        reminderMode = 0
+                    }
+                    BigFilterChip(
+                        selected = reminderMode == 1,
+                        label = "\uD83D\uDD14 " + stringResource(R.string.reminder_notification)
+                    ) {
+                        reminderMode = 1
+                        askNotifications()
+                    }
+                    BigFilterChip(
+                        selected = reminderMode == 2,
+                        label = "\u23F0 " + stringResource(R.string.reminder_alarm)
+                    ) {
+                        reminderMode = 2
+                        askNotifications()
+                    }
+                }
+                if (reminderMode != 0) {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        listOf(0, 10, 60, 1440).forEach { off ->
+                            BigFilterChip(selected = reminderOffset == off, label = offsetLabel(off)) {
+                                reminderOffset = off
+                            }
+                        }
+                    }
+                }
+                if (reminderMode == 2 && !Permissions.fullScreenAllowed(context)) {
+                    TextButton(onClick = { Permissions.openFullScreenSettings(context) }) {
+                        Text(stringResource(R.string.allow_fullscreen))
+                    }
+                }
+            }
+
+            Text(stringResource(R.string.repeat), style = MaterialTheme.typography.titleSmall)
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                listOf(
+                    0 to R.string.repeat_none,
+                    1 to R.string.repeat_daily,
+                    2 to R.string.repeat_weekly,
+                    3 to R.string.repeat_monthly,
+                    4 to R.string.repeat_yearly,
+                    5 to R.string.repeat_custom
+                ).forEach { (type, label) ->
+                    BigFilterChip(selected = repeatType == type, label = stringResource(label)) {
+                        repeatType = type
+                    }
+                }
+            }
+            if (repeatType == 2) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    (1..7).forEach { d ->
+                        val bit = 1 shl (d - 1)
+                        BigFilterChip(selected = (repeatDays and bit) != 0, label = weekdayShort(d)) {
+                            repeatDays = repeatDays xor bit
+                        }
+                    }
+                }
+            }
+            if (repeatType == 5) {
+                OutlinedTextField(
+                    value = intervalText,
+                    onValueChange = { v -> intervalText = v.filter { it.isDigit() }.take(3) },
+                    label = { Text(stringResource(R.string.repeat_every_days)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             Text(stringResource(R.string.subtasks), style = MaterialTheme.typography.titleSmall)

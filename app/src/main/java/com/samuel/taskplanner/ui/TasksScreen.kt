@@ -1,5 +1,9 @@
 package com.samuel.taskplanner.ui
 
+import com.samuel.taskplanner.ads.AdSlot
+import com.samuel.taskplanner.sound.SoundPlayer
+import com.samuel.taskplanner.settings.AppSettings
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -106,6 +110,7 @@ fun TasksScreen(
     var completing by remember { mutableStateOf(setOf<Long>()) }
     var showCategories by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     val completedMsg = stringResource(R.string.snack_completed)
     val deletedMsg = stringResource(R.string.snack_deleted)
@@ -131,6 +136,7 @@ fun TasksScreen(
 
     fun complete(item: TaskItem) {
         val id = item.task.id
+        SoundPlayer.playCompletion(context)
         completing = completing + id
         scope.launch {
             delay(420)
@@ -258,6 +264,7 @@ fun TasksScreen(
                 }
             }
         }
+        AdSlot()
     }
 
     if (showCategories) {
@@ -374,6 +381,7 @@ private fun TaskRow(
         }
     ) {
         val task = item.task
+        val compact = AppSettings.get(LocalContext.current).compactCards
         val due = dueText(task)
         val overdue = isOverdue(task)
         val stripe = if (category != null) Color(category.color) else MaterialTheme.colorScheme.outline
@@ -385,7 +393,13 @@ private fun TaskRow(
         val extras = listOfNotNull(
             category?.let { it.emoji + " " + it.name },
             subtaskText,
-            if (task.notes.isNotBlank()) "\uD83D\uDCDD" else null
+            if (task.notes.isNotBlank()) "\uD83D\uDCDD" else null,
+            if (task.reminderMode != 0 && task.dueDate != null) {
+                if (task.reminderMode == 2) "\u23F0" else "\uD83D\uDD14"
+            } else {
+                null
+            },
+            if (task.repeatType != 0) "\uD83D\uDD01" else null
         )
         Card(
             onClick = onOpen,
@@ -405,13 +419,13 @@ private fun TaskRow(
                     Row(
                         modifier = Modifier
                             .weight(1f)
-                            .padding(start = 2.dp, end = 2.dp, top = 8.dp, bottom = 8.dp),
+                            .padding(start = 2.dp, end = 2.dp, top = if (compact) 2.dp else 8.dp, bottom = if (compact) 2.dp else 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         AnimatedCheck(checked = checked, onToggle = onToggle)
                         Box(
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(if (compact) 36.dp else 44.dp)
                                 .clip(CircleShape)
                                 .background(stripe.copy(alpha = 0.16f)),
                             contentAlignment = Alignment.Center
@@ -444,7 +458,7 @@ private fun TaskRow(
                                     color = if (overdue) RED else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            if (extras.isNotEmpty()) {
+                            if (extras.isNotEmpty() && !compact) {
                                 Text(
                                     extras.joinToString("  \u2022  "),
                                     style = MaterialTheme.typography.bodySmall,
@@ -481,7 +495,7 @@ private fun TaskRow(
 }
 
 @Composable
-private fun AnimatedCheck(checked: Boolean, onToggle: () -> Unit) {
+internal fun AnimatedCheck(checked: Boolean, onToggle: () -> Unit) {
     val scale = remember { Animatable(1f) }
     val burst = remember { Animatable(0f) }
     var first by remember { mutableStateOf(true) }

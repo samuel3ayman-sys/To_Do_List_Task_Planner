@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
@@ -43,32 +44,47 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.samuel.taskplanner.MainViewModel
 import com.samuel.taskplanner.R
 import com.samuel.taskplanner.data.CategoryEntity
+import com.samuel.taskplanner.settings.AppSettings
 
 @Composable
 fun EmojiPickerDialog(onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    val recent = AppSettings.get(LocalContext.current).topEmojis(8)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.pick_emoji)) },
         text = {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(48.dp),
-                modifier = Modifier.heightIn(max = 360.dp)
+                modifier = Modifier.heightIn(max = 420.dp)
             ) {
-                items(TASK_EMOJIS) { e ->
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clickable { onPick(e) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(e, fontSize = 26.sp)
+                if (recent.isNotEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Text(
+                            stringResource(R.string.emoji_most_used),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(vertical = 6.dp)
+                        )
                     }
+                    items(recent) { e -> EmojiCell(e, onPick) }
+                }
+                EMOJI_GROUPS.forEach { (titleRes, list) ->
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Text(
+                            stringResource(titleRes),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
+                        )
+                    }
+                    items(list) { e -> EmojiCell(e, onPick) }
                 }
             }
         },
@@ -76,6 +92,18 @@ fun EmojiPickerDialog(onPick: (String) -> Unit, onDismiss: () -> Unit) {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
+}
+
+@Composable
+private fun EmojiCell(emoji: String, onPick: (String) -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clickable { onPick(emoji) },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(emoji, fontSize = 26.sp)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

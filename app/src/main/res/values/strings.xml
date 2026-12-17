@@ -70,4 +70,130 @@
     <string name="no_date">No date</string>
     <string name="mark_done">Mark as done</string>
     <string name="mark_undone">Mark as not done</string>
+
+    <string name="channel_reminders">Task reminders</string>
+    <string name="channel_alarm">Ringing alarms</string>
+    <string name="channel_alarm_fallback">Ringing alarms (backup)</string>
+    <string name="reminder_text">Time for your task</string>
+    <string name="action_done">Done</string>
+    <string name="action_snooze_10">Snooze 10 min</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="missed_alarm">You missed this alarm</string>
+    <string name="alarm_ringing">Alarm</string>
+    <string name="snooze_minutes">%1$d min</string>
+
+    <string name="reminder">Reminder</string>
+    <string name="reminder_needs_date">Set a due date to add a reminder.</string>
+    <string name="reminder_none">None</string>
+    <string name="reminder_notification">Notification</string>
+    <string name="reminder_alarm">Ringing alarm</string>
+    <string name="offset_at_time">At due time</string>
+    <string name="offset_10">10 min before</string>
+    <string name="offset_60">1 hour before</string>
+    <string name="offset_1440">1 day before</string>
+    <string name="allow_fullscreen">Allow full-screen alarms</string>
+
+    <string name="repeat">Repeat</string>
+    <string name="repeat_none">Never</string>
+    <string name="repeat_daily">Daily</string>
+    <string name="repeat_weekly">Weekly</string>
+    <string name="repeat_monthly">Monthly</string>
+    <string name="repeat_yearly">Yearly</string>
+    <string name="repeat_custom">Every N days</string>
+    <string name="repeat_every_n">Every %1$d days</string>
+    <string name="repeat_every_days">Every how many days?</string>
+
+    <string name="settings_reminders">Reminders and alarms</string>
+    <string name="status_notifications_on">Notifications are allowed</string>
+    <string name="status_notifications_off">Notifications are blocked</string>
+    <string name="status_fullscreen_on">Full-screen alarms are allowed</string>
+    <string name="status_fullscreen_off">Full-screen alarms are not allowed</string>
+    <string name="btn_notification_settings">Notification settings</string>
+    <string name="btn_battery_settings">Battery settings</string>
+    <string name="btn_test_alarm">Test ringing alarm (in 10 seconds)</string>
+    <string name="btn_test_notification">Test notification (in 10 seconds)</string>
+    <string name="test_scheduled">Test set. Lock your phone to see it as it would really appear.</string>
+    <string name="settings_reminders_hint">If alarms are late or missing, set this app to Unrestricted in the battery settings and keep the alarm volume up.</string>
+
+    <string name="cal_empty">No tasks on this day.</string>
+    <string name="me_today">Today</string>
+    <string name="me_no_tasks">No tasks due today</string>
+    <string name="me_tasks_done">%1$d of %2$d done</string>
+    <string name="me_streak">🔥 %1$d-day streak</string>
+    <string name="me_range_7">7 days</string>
+    <string name="me_range_30">30 days</string>
+    <string name="me_chart_title">Daily progress</string>
+    <string name="me_selected">%1$s: %2$d of %3$d completed (%4$d%%)</string>
+    <string name="me_average">Average</string>
+    <string name="me_completed_total">Completed</string>
+
+    <string name="section_appearance">Appearance</string>
+    <string name="theme_mode">Theme</string>
+    <string name="mode_system">Follow phone</string>
+    <string name="mode_light">Light</string>
+    <string name="mode_dark">Dark</string>
+    <string name="theme_pack">Color theme</string>
+    <string name="pack_ocean">Ocean Blue</string>
+    <string name="pack_forest">Forest</string>
+    <string name="pack_sunset">Sunset</string>
+    <string name="pack_christmas">Christmas</string>
+    <string name="pack_ramadan">Ramadan</string>
+    <string name="background">Background</string>
+    <string name="bg_none">None</string>
+    <string name="bg_gradient">Soft gradient</string>
+    <string name="bg_snow">Snow</string>
+    <string name="bg_stars">Night sky</string>
+    <string name="bg_aurora">Aurora</string>
+    <string name="bg_photo">Photo from my phone</string>
+    <string name="bg_dim">Darken the background</string>
+    <string name="compact_cards">Compact task cards</string>
+    <string name="week_start">First day of the week</string>
+    <string name="week_auto">Automatic</string>
+    <string name="picture_failed">Could not use that picture.</string>
+
+    <string name="section_sounds">Sounds</string>
+    <string name="sound_on_complete">Play a sound when a task is completed</string>
+    <string name="completion_sound">Completion sound</string>
+    <string name="alarm_sound">Alarm sound</string>
+    <string name="sound_ding">Ding</string>
+    <string name="sound_chime">Chime</string>
+    <string name="sound_pop">Pop</string>
+    <string name="sound_system">Phone notification sound</string>
+    <string name="sound_file">Audio file from my phone</string>
+    <string name="alarm_default">Default alarm sound</string>
+    <string name="alarm_phone_tones">Phone alarm tones</string>
+    <string name="sound_failed">Could not use that sound.</string>
+
+    <string name="section_language">Language</string>
+    <string name="language">App language</string>
+    <string name="lang_system">Follow phone</string>
+
+    <string name="section_widget">Home-screen widget</string>
+    <string name="widget_add">Add the widget to my home screen</string>
+    <string name="widget_shows">The widget shows</string>
+    <string name="widget_today">Today and overdue tasks</string>
+    <string name="widget_all">All open tasks</string>
+    <string name="widget_manual">Press and hold your home screen, then choose Widgets and find this app.</string>
+    <string name="widget_title">My tasks</string>
+    <string name="widget_empty">Nothing to do. Enjoy your day!</string>
+    <string name="widget_description">Shows the tasks you still have to do.</string>
+
+    <string name="section_about">About</string>
+    <string name="send_feedback">Send feedback</string>
+    <string name="feedback_no_app">No email app was found on this phone.</string>
+
+    <string name="voice_prompt">Say your task</string>
+    <string name="voice_unavailable">Voice input is not available on this phone.</string>
+    <string name="voice_added">Added: %1$s</string>
+
+    <string name="emoji_most_used">Most used</string>
+    <string name="emoji_group_work">Work and tech</string>
+    <string name="emoji_group_home">Home</string>
+    <string name="emoji_group_study">Study</string>
+    <string name="emoji_group_health">Health and sport</string>
+    <string name="emoji_group_shopping">Shopping and money</string>
+    <string name="emoji_group_travel">Travel</string>
+    <string name="emoji_group_fun">Fun and social</string>
+    <string name="emoji_group_food">Food and drink</string>
+    <string name="emoji_group_other">Other</string>
 </resources>

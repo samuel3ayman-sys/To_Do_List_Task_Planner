@@ -1,5 +1,7 @@
 package com.samuel.taskplanner.ui
 
+import com.samuel.taskplanner.sound.SoundPlayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -60,6 +62,7 @@ fun TaskDetailScreen(taskId: Long, vm: MainViewModel, onBack: () -> Unit, onEdit
     val categories by vm.categories.collectAsStateWithLifecycle()
     val item = items.firstOrNull { it.task.id == taskId }
     var showDate by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     if (item == null) {
         LaunchedEffect(Unit) { onBack() }
@@ -76,6 +79,7 @@ fun TaskDetailScreen(taskId: Long, vm: MainViewModel, onBack: () -> Unit, onEdit
     val cardColors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             GradientTopBar(
                 title = { Text(stringResource(R.string.details_title)) },
@@ -149,6 +153,13 @@ fun TaskDetailScreen(taskId: Long, vm: MainViewModel, onBack: () -> Unit, onEdit
                             if (overdue) DETAIL_RED else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         if (done) Pill("\u2705 " + stringResource(R.string.status_done), DETAIL_GREEN)
+                        reminderText(task)?.let {
+                            Pill(
+                                (if (task.reminderMode == 2) "\u23F0 " else "\uD83D\uDD14 ") + it,
+                                MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        repeatText(task)?.let { Pill("\uD83D\uDD01 " + it, MaterialTheme.colorScheme.secondary) }
                     }
                 }
             }
@@ -245,6 +256,7 @@ fun TaskDetailScreen(taskId: Long, vm: MainViewModel, onBack: () -> Unit, onEdit
 
             Button(
                 onClick = {
+                    if (!done) SoundPlayer.playCompletion(context)
                     vm.setDone(task.id, !done)
                     if (!done) onBack()
                 },

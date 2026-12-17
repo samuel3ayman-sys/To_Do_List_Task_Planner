@@ -43,11 +43,7 @@ fun GradientTopBar(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {}
 ) {
-    val colors = if (isSystemInDarkTheme()) {
-        listOf(Color(0xFF1F3FB5), Color(0xFF4B2BA8))
-    } else {
-        listOf(Color(0xFF2F5BFF), Color(0xFF6A4DFF))
-    }
+    val colors = LocalHeaderColors.current
     Box(
         modifier = Modifier
             .fillMaxWidth()

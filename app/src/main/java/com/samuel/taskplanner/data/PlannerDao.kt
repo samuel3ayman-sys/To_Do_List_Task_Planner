@@ -12,6 +12,21 @@ interface PlannerDao {
     @Query("SELECT * FROM tasks")
     fun observeTasks(): Flow<List<TaskEntity>>
 
+    @Query("SELECT * FROM tasks WHERE id = :id")
+    suspend fun getTask(id: Long): TaskEntity?
+
+    @Query("SELECT * FROM subtasks WHERE taskId = :taskId ORDER BY position, id")
+    suspend fun getSubtasks(taskId: Long): List<SubtaskEntity>
+
+    @Query("SELECT * FROM tasks WHERE completedAt IS NULL ORDER BY dueDate IS NULL, dueDate, dueMinutes, createdAt")
+    suspend fun getOpenTasksOnce(): List<TaskEntity>
+
+    @Query("SELECT * FROM tasks WHERE completedAt IS NULL AND reminderMode > 0")
+    suspend fun getOpenReminderTasks(): List<TaskEntity>
+
+    @Query("SELECT COUNT(*) FROM tasks WHERE completedAt IS NULL AND title = :title AND repeatType = :type AND dueDate = :date")
+    suspend fun countOpenDuplicates(title: String, type: Int, date: String): Int
+
     @Query("SELECT * FROM subtasks ORDER BY position, id")
     fun observeSubtasks(): Flow<List<SubtaskEntity>>
 
