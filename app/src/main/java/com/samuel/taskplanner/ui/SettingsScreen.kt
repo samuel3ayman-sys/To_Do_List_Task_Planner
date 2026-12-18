@@ -67,7 +67,9 @@ import com.samuel.taskplanner.R
 import com.samuel.taskplanner.reminders.ReminderScheduler
 import com.samuel.taskplanner.settings.AppSettings
 import com.samuel.taskplanner.settings.LocaleHelper
+import com.samuel.taskplanner.settings.VoiceLanguage
 import com.samuel.taskplanner.sound.SoundPlayer
+import com.samuel.taskplanner.sound.ToneSynth
 import com.samuel.taskplanner.widget.TaskWidgetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -119,16 +121,6 @@ private fun saveBackground(context: Context, uri: Uri): Boolean = try {
     false
 }
 
-private fun copyAudio(context: Context, uri: Uri, name: String): String? = try {
-    val file = File(context.filesDir, name)
-    context.contentResolver.openInputStream(uri)?.use { input ->
-        file.outputStream().use { out -> input.copyTo(out) }
-    }
-    Uri.fromFile(file).toString()
-} catch (e: Exception) {
-    null
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {
@@ -168,22 +160,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
         }
     }
-    val alarmFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            scope.launch {
-                val saved = withContext(Dispatchers.IO) { copyAudio(context, uri, "alarm_sound") }
-                if (saved != null) settings.updateAlarmSound(saved)
-                else Toast.makeText(context, R.string.sound_failed, Toast.LENGTH_LONG).show()
-            }
-        }
-    }
-    val ringtonePicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val data = result.data
-        if (result.resultCode == Activity.RESULT_OK && data != null) {
-            val picked = IntentCompat.getParcelableExtra(data, RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
-            settings.updateAlarmSound(picked?.toString() ?: "")
-        }
-    }
+    val alarmPickers = rememberAlarmPickers { settings.updateAlarmSound(it) }
 
     val modeLabels = listOf(
         0 to stringResource(R.string.mode_system),
@@ -200,26 +177,22 @@ fun SettingsScreen(onBack: () -> Unit) {
         "image" to stringResource(R.string.bg_photo)
     )
     val completionLabels = listOf(
-        "ding" to stringResource(R.string.sound_ding),
-        "chime" to stringResource(R.string.sound_chime),
-        "pop" to stringResource(R.string.sound_pop),
+        "soft" to stringResource(R.string.sound_soft),
+        "deep" to stringResource(R.string.sound_deep),
+        "bubble" to stringResource(R.string.sound_bubble),
+        "marimba" to stringResource(R.string.sound_marimba),
+        "tick" to stringResource(R.string.sound_tick),
         "system" to stringResource(R.string.sound_system),
         "file" to stringResource(R.string.sound_file)
     )
     val completionKey = when {
-        settings.completionSound in SoundPlayer.BUILT_IN -> settings.completionSound
+        settings.completionSound in ToneSynth.COMPLETION_IDS || settings.completionSound == "system" -> settings.completionSound
         else -> "file"
     }
-    val alarmKey = when {
-        settings.alarmSound.isEmpty() -> "default"
-        settings.alarmSound.startsWith("file:") -> "file"
-        else -> "phone"
+    var showAlarmDialog by remember { mutableStateOf(false) }
+    val voiceOptions = VoiceLanguage.OPTIONS.map { (tag, name) ->
+        tag to (if (tag.isEmpty()) stringResource(R.string.voice_follow_app) else name)
     }
-    val alarmLabels = listOf(
-        "default" to stringResource(R.string.alarm_default),
-        "phone" to stringResource(R.string.alarm_phone_tones),
-        "file" to stringResource(R.string.sound_file)
-    )
     val languageOptions = LocaleHelper.LANGUAGES.map { (tag, name) ->
         tag to (if (tag.isEmpty()) stringResource(R.string.lang_system) else name)
     }
@@ -277,10 +250,17 @@ fun SettingsScreen(onBack: () -> Unit) {
                     stringResource(R.string.completion_sound),
                     completionLabels.first { it.first == completionKey }.second
                 ) { dialog = "cs" }
+                Text(stringResource(R.string.completion_volume), style = MaterialTheme.typography.bodyMedium)
+                Slider(
+                    value = settings.completionVolume,
+                    onValueChange = { settings.updateCompletionVolume(it) },
+                    onValueChangeFinished = { SoundPlayer.play(context, settings.completionSound) },
+                    valueRange = 0.1f..1f
+                )
                 ChoiceRow(
                     stringResource(R.string.alarm_sound),
-                    alarmLabels.first { it.first == alarmKey }.second
-                ) { dialog = "as" }
+                    alarmLabel(settings.alarmSound)
+                ) { showAlarmDialog = true }
             }
 
             Section(stringResource(R.string.section_language)) {
@@ -288,6 +268,10 @@ fun SettingsScreen(onBack: () -> Unit) {
                     stringResource(R.string.language),
                     languageOptions.first { it.first == settings.language }.second
                 ) { dialog = "lang" }
+                ChoiceRow(
+                    stringResource(R.string.voice_language),
+                    voiceOptions.first { it.first == settings.voiceLanguage }.second
+                ) { dialog = "voice" }
             }
 
             Section(stringResource(R.string.settings_reminders)) {
@@ -428,26 +412,11 @@ fun SettingsScreen(onBack: () -> Unit) {
             },
             onDismiss = { dialog = "" }
         )
-        "as" -> ChoiceDialog(
-            title = stringResource(R.string.alarm_sound),
-            options = alarmLabels,
-            selected = alarmKey,
-            onSelect = {
-                when (it) {
-                    "default" -> settings.updateAlarmSound("")
-                    "file" -> alarmFile.launch(arrayOf("audio/*"))
-                    else -> {
-                        val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
-                            .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
-                            .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
-                        try {
-                            ringtonePicker.launch(intent)
-                        } catch (e: Exception) {
-                            Toast.makeText(context, R.string.sound_failed, Toast.LENGTH_LONG).show()
-                        }
-                    }
-                }
-            },
+        "voice" -> ChoiceDialog(
+            title = stringResource(R.string.voice_language),
+            options = voiceOptions,
+            selected = settings.voiceLanguage,
+            onSelect = { settings.updateVoiceLanguage(it) },
             onDismiss = { dialog = "" }
         )
         "lang" -> ChoiceDialog(
@@ -473,6 +442,15 @@ fun SettingsScreen(onBack: () -> Unit) {
             onDismiss = { dialog = "" }
         )
         else -> {}
+    }
+
+    if (showAlarmDialog) {
+        AlarmSoundDialog(
+            current = settings.alarmSound,
+            pickers = alarmPickers,
+            onChosen = { settings.updateAlarmSound(it ?: "") },
+            onDismiss = { showAlarmDialog = false }
+        )
     }
 }
 
@@ -520,51 +498,4 @@ private fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Un
         Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Switch(checked = checked, onCheckedChange = onChange)
     }
-}
-
-@Composable
-private fun <T> ChoiceDialog(
-    title: String,
-    options: List<Pair<T, String>>,
-    selected: T,
-    onSelect: (T) -> Unit,
-    onDismiss: () -> Unit,
-    leading: @Composable (T) -> Unit = {}
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                options.forEach { (key, label) ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable {
-                                onSelect(key)
-                                onDismiss()
-                            }
-                            .padding(vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = key == selected,
-                            onClick = {
-                                onSelect(key)
-                                onDismiss()
-                            }
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        leading(key)
-                        Spacer(Modifier.width(8.dp))
-                        Text(label, style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
-        }
-    )
 }

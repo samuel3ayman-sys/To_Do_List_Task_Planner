@@ -57,6 +57,9 @@ interface PlannerDao {
     @Query("UPDATE tasks SET dueDate = :date WHERE id = :id")
     suspend fun setDueDate(id: Long, date: String?)
 
+    @Query("UPDATE tasks SET dueDate = :today WHERE dueDate IS NULL AND completedAt IS NULL")
+    suspend fun giveUndatedTasksADate(today: String)
+
     @Query("UPDATE tasks SET starred = :starred WHERE id = :id")
     suspend fun setStar(id: Long, starred: Boolean)
 

@@ -8,8 +8,13 @@ data class DayStat(val date: LocalDate, val completed: Int, val total: Int) {
     val percent: Int get() = if (total == 0) 0 else completed * 100 / total
 }
 
-// "Total" for a day means the tasks due that day. A task without a date counts on the day it was completed.
-class StatsIndex(tasks: List<TaskEntity>, zone: ZoneId = ZoneId.systemDefault()) {
+// "Total" for a day means the tasks due that day. A task without a date counts on the day it was
+// completed, or on today while it is still open.
+class StatsIndex(
+    tasks: List<TaskEntity>,
+    zone: ZoneId = ZoneId.systemDefault(),
+    today: LocalDate = LocalDate.now()
+) {
     private val totals = HashMap<String, Int>()
     private val dones = HashMap<String, Int>()
 
@@ -19,7 +24,7 @@ class StatsIndex(tasks: List<TaskEntity>, zone: ZoneId = ZoneId.systemDefault())
             val key: String? = when {
                 t.dueDate != null -> t.dueDate
                 done != null -> Instant.ofEpochMilli(done).atZone(zone).toLocalDate().toString()
-                else -> null
+                else -> today.toString() // an open task without a date counts as today
             }
             if (key != null) {
                 totals[key] = (totals[key] ?: 0) + 1

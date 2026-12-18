@@ -25,9 +25,11 @@ fun rememberVoiceInput(onText: (String) -> Unit): () -> Unit {
         }
     }
     return {
+        val tag = AppSettings.get(context).effectiveLanguageTag()
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, AppSettings.get(context).effectiveLanguageTag())
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, tag)
             .putExtra(RecognizerIntent.EXTRA_PROMPT, context.getString(R.string.voice_prompt))
         try {
             launcher.launch(intent)

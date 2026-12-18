@@ -1,5 +1,8 @@
 package com.samuel.taskplanner
 
+import java.time.LocalDate
+import com.samuel.taskplanner.settings.AppSettings
+import com.samuel.taskplanner.data.AppDatabase
 import com.samuel.taskplanner.settings.LocaleHelper
 import androidx.activity.SystemBarStyle
 import android.content.Context
@@ -35,6 +38,9 @@ class MainActivity : ComponentActivity() {
         Notifications.ensureChannels(this)
         readIntent(intent)
         lifecycleScope.launch(Dispatchers.IO) {
+            if (AppSettings.get(applicationContext).takeUndatedFixFlag()) {
+                AppDatabase.get(applicationContext).dao().giveUndatedTasksADate(LocalDate.now().toString())
+            }
             ReminderScheduler.rescheduleAll(applicationContext)
         }
         setContent {

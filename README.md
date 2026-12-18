@@ -1,4 +1,4 @@
-# To Do List Task Planner (stage 5: settings, themes, languages, widget)
+# To Do List Task Planner (version 0.6.0)
 
 Native Android app (Kotlin + Jetpack Compose). Built in the cloud by GitHub Actions.
 Package name: com.samuel.taskplanner   Version file: version.properties
@@ -21,20 +21,20 @@ Package name: com.samuel.taskplanner   Version file: version.properties
 3. Put the project files in the repository (git is easiest):
        git init -b main
        git add .
-       git commit -m "stage 5"
+       git commit -m "version 0.6.0"
        git remote add origin <your repository address>
        git push -u origin main
    (.gitignore already keeps the key files out.)
 
 4. Open the Actions tab. The "Build APK" run takes about 5-10 minutes the first time.
    When it is green, open the run. At the bottom, under Artifacts, download
-   To-Do-List-Task-Planner-v0.5.0.apk and install it on your phone.
+   To-Do-List-Task-Planner-v0.6.0.apk and install it on your phone.
 
 ## Next stages
 
 Unzip the new project over the same folder, then:
        git add .
-       git commit -m "stage 5"
+       git commit -m "version 0.6.0"
        git push
 The new APK installs over the old one and keeps your tasks, as long as the same
 signing key (the two secrets) and package name are used.
@@ -42,3 +42,9 @@ signing key (the two secrets) and package name are used.
 ## If the build fails
 
 Open the failed run, open the failed step, copy the red error text and send it to Claude.
+
+## Tests
+
+Unit tests are in app/src/test. GitHub runs them in a separate job called "unit-tests" on every push
+(they do not block the APK build). They cover repeating tasks, the Me statistics, reminder times,
+the default date for new tasks, the voice language choice and the built-in sounds.

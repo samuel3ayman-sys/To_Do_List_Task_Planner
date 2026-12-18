@@ -7,9 +7,8 @@ import android.content.Intent
 import android.os.Build
 import com.samuel.taskplanner.MainActivity
 import com.samuel.taskplanner.data.AppDatabase
+import com.samuel.taskplanner.data.ReminderTime
 import com.samuel.taskplanner.data.TaskEntity
-import java.time.LocalDate
-import java.time.ZoneId
 
 object ReminderScheduler {
     const val ACTION_FIRE = "com.samuel.taskplanner.ACTION_FIRE"
@@ -36,23 +35,10 @@ object ReminderScheduler {
         return PendingIntent.getBroadcast(context, requestCode, fireIntent(context, taskId, mode), flags)
     }
 
-    // When the reminder should fire, or null if the task has no date.
-    fun triggerTime(task: TaskEntity): Long? {
-        val parsed: LocalDate? = try {
-            if (task.dueDate != null) LocalDate.parse(task.dueDate) else null
-        } catch (e: Exception) {
-            null
-        }
-        val date = parsed ?: return null
-        val minutes = task.dueMinutes ?: (9 * 60)
-        val moment = date.atTime(minutes / 60, minutes % 60).minusMinutes(task.reminderOffset.toLong())
-        return moment.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    }
-
     fun schedule(context: Context, task: TaskEntity) {
         cancel(context, task.id)
         if (task.completedAt != null || task.reminderMode == 0) return
-        val at = triggerTime(task) ?: return
+        val at = ReminderTime.triggerTime(task) ?: return
         if (at <= System.currentTimeMillis()) return
         setAlarm(context, code(task.id), task.id, task.reminderMode, at)
     }

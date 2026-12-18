@@ -1,5 +1,6 @@
 package com.samuel.taskplanner
 
+import com.samuel.taskplanner.data.NewTask
 import com.samuel.taskplanner.widget.TaskWidgetProvider
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
@@ -43,7 +44,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun addQuickTask(title: String) {
         val clean = title.trim()
-        if (clean.isNotEmpty()) saveTask(TaskEntity(title = clean), emptyList())
+        if (clean.isNotEmpty()) saveTask(TaskEntity(title = clean, dueDate = NewTask.dueDate(null)), emptyList())
     }
 
     fun saveTask(task: TaskEntity, subtasks: List<SubtaskEntity>) {

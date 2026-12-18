@@ -170,4 +170,16 @@
     <string name="emoji_group_fun">Loisirs et social</string>
     <string name="emoji_group_food">Nourriture et boissons</string>
     <string name="emoji_group_other">Autres</string>
+    <string name="sound_soft">Tintement doux</string>
+    <string name="sound_deep">Carillon grave</string>
+    <string name="sound_bubble">Bulle</string>
+    <string name="sound_marimba">Marimba</string>
+    <string name="sound_tick">Tic doux</string>
+    <string name="completion_volume">Volume du son de fin de tâche</string>
+    <string name="alarm_beep">Bip classique</string>
+    <string name="alarm_bell">Cloche</string>
+    <string name="alarm_rise">Mélodie montante</string>
+    <string name="alarm_digital">Numérique</string>
+    <string name="voice_language">Langue de la saisie vocale</string>
+    <string name="voice_follow_app">Même langue que l\'application</string>
 </resources>

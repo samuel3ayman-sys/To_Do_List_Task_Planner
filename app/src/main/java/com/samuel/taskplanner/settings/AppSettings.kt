@@ -28,8 +28,11 @@ class AppSettings private constructor(context: Context) {
 
     var soundEnabled by mutableStateOf(prefs.getBoolean("sound_on", true))
         private set
-    // ding, chime, pop, system, or a file uri
-    var completionSound by mutableStateOf(prefs.getString("completion_sound", "ding") ?: "ding")
+    // soft, deep, bubble, marimba, tick, system, or a file uri
+    var completionSound by mutableStateOf(migrateSound(prefs.getString("completion_sound", "soft") ?: "soft"))
+        private set
+    // 0 to 1, applied to the completion sound
+    var completionVolume by mutableFloatStateOf(prefs.getFloat("completion_volume", 0.5f))
         private set
     // empty = the phone's default alarm sound, otherwise a uri
     var alarmSound by mutableStateOf(prefs.getString("alarm_sound", "") ?: "")
@@ -37,6 +40,9 @@ class AppSettings private constructor(context: Context) {
 
     // empty = follow the phone, otherwise en, ar, es, fr, hi
     var language by mutableStateOf(prefs.getString("language", "") ?: "")
+        private set
+    // empty = same as the app language, otherwise a tag such as ar-EG
+    var voiceLanguage by mutableStateOf(prefs.getString("voice_language", "") ?: "")
         private set
 
     var compactCards by mutableStateOf(prefs.getBoolean("compact", false))
@@ -80,6 +86,23 @@ class AppSettings private constructor(context: Context) {
         prefs.edit().putString("completion_sound", value).apply()
     }
 
+    fun updateCompletionVolume(value: Float) {
+        completionVolume = value
+        prefs.edit().putFloat("completion_volume", value).apply()
+    }
+
+    fun updateVoiceLanguage(value: String) {
+        voiceLanguage = value
+        prefs.edit().putString("voice_language", value).apply()
+    }
+
+    // True once, so the one-time clean-up of old undated tasks runs only a single time.
+    fun takeUndatedFixFlag(): Boolean {
+        if (prefs.getBoolean("undated_fixed", false)) return false
+        prefs.edit().putBoolean("undated_fixed", true).apply()
+        return true
+    }
+
     fun updateAlarmSound(value: String) {
         alarmSound = value
         prefs.edit().putString("alarm_sound", value).apply()
@@ -116,7 +139,15 @@ class AppSettings private constructor(context: Context) {
         emojiCounts.entries.sortedByDescending { it.value }.take(count).map { it.key }
 
     fun effectiveLanguageTag(): String =
-        if (language.isEmpty()) Locale.getDefault().toLanguageTag() else language
+        VoiceLanguage.tag(language, voiceLanguage, Locale.getDefault().toLanguageTag())
+
+    // The first version used harsher sounds, so the old names now point to the softer ones.
+    private fun migrateSound(value: String): String = when (value) {
+        "ding" -> "soft"
+        "chime" -> "deep"
+        "pop" -> "bubble"
+        else -> value
+    }
 
     private fun parseCounts(text: String): Map<String, Int> {
         val result = HashMap<String, Int>()

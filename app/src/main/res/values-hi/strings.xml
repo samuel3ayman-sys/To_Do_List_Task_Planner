@@ -170,4 +170,16 @@
     <string name="emoji_group_fun">मनोरंजन और मेल-जोल</string>
     <string name="emoji_group_food">खाना और पेय</string>
     <string name="emoji_group_other">अन्य</string>
+    <string name="sound_soft">मुलायम धुन</string>
+    <string name="sound_deep">गहरी घंटी</string>
+    <string name="sound_bubble">बुलबुला</string>
+    <string name="sound_marimba">मरिम्बा</string>
+    <string name="sound_tick">हल्की टिक</string>
+    <string name="completion_volume">पूरा होने की ध्वनि का वॉल्यूम</string>
+    <string name="alarm_beep">क्लासिक बीप</string>
+    <string name="alarm_bell">घंटी</string>
+    <string name="alarm_rise">चढ़ती धुन</string>
+    <string name="alarm_digital">डिजिटल</string>
+    <string name="voice_language">वॉइस इनपुट की भाषा</string>
+    <string name="voice_follow_app">ऐप की भाषा के अनुसार</string>
 </resources>

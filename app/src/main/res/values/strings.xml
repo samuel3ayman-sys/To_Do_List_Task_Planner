@@ -196,4 +196,17 @@
     <string name="emoji_group_fun">Fun and social</string>
     <string name="emoji_group_food">Food and drink</string>
     <string name="emoji_group_other">Other</string>
+
+    <string name="sound_soft">Soft ding</string>
+    <string name="sound_deep">Deep chime</string>
+    <string name="sound_bubble">Bubble</string>
+    <string name="sound_marimba">Marimba</string>
+    <string name="sound_tick">Soft tick</string>
+    <string name="completion_volume">Completion sound volume</string>
+    <string name="alarm_beep">Classic beep</string>
+    <string name="alarm_bell">Bell</string>
+    <string name="alarm_rise">Rising tune</string>
+    <string name="alarm_digital">Digital</string>
+    <string name="voice_language">Voice input language</string>
+    <string name="voice_follow_app">Same as the app</string>
 </resources>

@@ -170,4 +170,16 @@
     <string name="emoji_group_fun">الترفيه والمناسبات</string>
     <string name="emoji_group_food">الطعام والشراب</string>
     <string name="emoji_group_other">أخرى</string>
+    <string name="sound_soft">رنين ناعم</string>
+    <string name="sound_deep">جرس عميق</string>
+    <string name="sound_bubble">فقاعة</string>
+    <string name="sound_marimba">ماريمبا</string>
+    <string name="sound_tick">نقرة خفيفة</string>
+    <string name="completion_volume">مستوى صوت الإكمال</string>
+    <string name="alarm_beep">صفير كلاسيكي</string>
+    <string name="alarm_bell">جرس</string>
+    <string name="alarm_rise">نغمة صاعدة</string>
+    <string name="alarm_digital">رقمي</string>
+    <string name="voice_language">لغة الإدخال الصوتي</string>
+    <string name="voice_follow_app">نفس لغة التطبيق</string>
 </resources>

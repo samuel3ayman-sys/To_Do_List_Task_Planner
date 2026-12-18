@@ -170,4 +170,16 @@
     <string name="emoji_group_fun">Diversión y social</string>
     <string name="emoji_group_food">Comida y bebida</string>
     <string name="emoji_group_other">Otros</string>
+    <string name="sound_soft">Tono suave</string>
+    <string name="sound_deep">Campana grave</string>
+    <string name="sound_bubble">Burbuja</string>
+    <string name="sound_marimba">Marimba</string>
+    <string name="sound_tick">Clic suave</string>
+    <string name="completion_volume">Volumen del sonido al completar</string>
+    <string name="alarm_beep">Pitido clásico</string>
+    <string name="alarm_bell">Campana</string>
+    <string name="alarm_rise">Tono ascendente</string>
+    <string name="alarm_digital">Digital</string>
+    <string name="voice_language">Idioma de la voz</string>
+    <string name="voice_follow_app">La misma que la app</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.samuel.taskplanner.ui
 
+import com.samuel.taskplanner.data.NewTask
 import com.samuel.taskplanner.settings.AppSettings
 import android.text.format.DateFormat
 import android.Manifest
@@ -98,7 +99,9 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, initialDate: String? = null, onC
     var emoji by rememberSaveable { mutableStateOf(existing?.task?.emoji ?: "\uD83D\uDCDD") }
     var categoryId by rememberSaveable { mutableStateOf(existing?.task?.categoryId) }
     var starred by rememberSaveable { mutableStateOf(existing?.task?.starred ?: false) }
-    var dueDate by rememberSaveable { mutableStateOf(if (existing != null) existing.task.dueDate else initialDate) }
+    var dueDate by rememberSaveable {
+        mutableStateOf(if (existing != null) existing.task.dueDate else NewTask.dueDate(initialDate))
+    }
     var dueMinutes by rememberSaveable { mutableStateOf(existing?.task?.dueMinutes) }
     var reminderMode by rememberSaveable { mutableIntStateOf(existing?.task?.reminderMode ?: 0) }
     var reminderOffset by rememberSaveable { mutableIntStateOf(existing?.task?.reminderOffset ?: 0) }
@@ -107,6 +110,9 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, initialDate: String? = null, onC
     var intervalText by rememberSaveable {
         mutableStateOf(if (existing?.task?.repeatType == 5) (existing?.task?.repeatInterval ?: 2).toString() else "2")
     }
+    var alarmSound by rememberSaveable { mutableStateOf(existing?.task?.alarmSound) }
+    var showAlarmDialog by remember { mutableStateOf(false) }
+    val alarmPickers = rememberAlarmPickers { alarmSound = it.ifEmpty { null } }
     var newSub by rememberSaveable { mutableStateOf("") }
     var nextKey by remember { mutableLongStateOf(1L) }
     val subs = remember {
@@ -139,10 +145,11 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, initialDate: String? = null, onC
             categoryId = categoryId,
             emoji = emoji,
             starred = starred,
-            dueDate = dueDate,
-            dueMinutes = if (dueDate != null) dueMinutes else null,
+            dueDate = if (existing == null) NewTask.dueDate(dueDate) else dueDate,
+            dueMinutes = if (dueDate != null || existing == null) dueMinutes else null,
             progress = if (completedAt != null) 100 else 0,
-            reminderMode = if (dueDate != null) reminderMode else 0,
+            reminderMode = if (dueDate != null || existing == null) reminderMode else 0,
+            alarmSound = if (reminderMode == 2) alarmSound else null,
             reminderOffset = reminderOffset,
             repeatType = repeatType,
             repeatInterval = if (repeatType == 5) (intervalText.toIntOrNull()?.coerceIn(1, 365) ?: 1) else 1,
@@ -276,7 +283,7 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, initialDate: String? = null, onC
                 OutlinedButton(onClick = { showTime = true }, enabled = parsed != null) {
                     Text(dueMinutes?.let { formatTime(it) } ?: stringResource(R.string.set_time))
                 }
-                if (parsed != null) {
+                if (parsed != null && existing != null) {
                     TextButton(onClick = {
                         dueDate = null
                         dueMinutes = null
@@ -326,6 +333,11 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, initialDate: String? = null, onC
                                 reminderOffset = off
                             }
                         }
+                    }
+                }
+                if (reminderMode == 2) {
+                    OutlinedButton(onClick = { showAlarmDialog = true }) {
+                        Text("\uD83D\uDD0A " + stringResource(R.string.alarm_sound) + ": " + alarmLabel(alarmSound))
                     }
                 }
                 if (reminderMode == 2 && !Permissions.fullScreenAllowed(context)) {
@@ -412,6 +424,15 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, initialDate: String? = null, onC
                 }
             }
         }
+    }
+
+    if (showAlarmDialog) {
+        AlarmSoundDialog(
+            current = alarmSound,
+            pickers = alarmPickers,
+            onChosen = { alarmSound = it },
+            onDismiss = { showAlarmDialog = false }
+        )
     }
 
     if (showEmoji) {

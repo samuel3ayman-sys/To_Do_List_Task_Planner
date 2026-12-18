@@ -1,5 +1,6 @@
 package com.samuel.taskplanner.reminders
 
+import com.samuel.taskplanner.sound.AlarmSounds
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -47,7 +48,7 @@ class AlarmService : Service() {
             startForeground(Notifications.ALARM_NOTIFICATION_ID, notification)
         }
 
-        startSound(Notifications.parseSound(sound))
+        startSound(AlarmSounds.resolve(this, sound))
         startVibration()
         handler.removeCallbacks(timeout)
         handler.postDelayed(timeout, 5 * 60 * 1000L)
