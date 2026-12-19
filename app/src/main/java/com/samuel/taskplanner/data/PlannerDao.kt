@@ -42,6 +42,10 @@ interface PlannerDao {
     @Query("DELETE FROM tasks WHERE id = :id")
     suspend fun deleteTask(id: Long)
 
+    // Subtasks go too (foreign key cascade).
+    @Query("DELETE FROM tasks WHERE completedAt IS NOT NULL")
+    suspend fun deleteAllDone()
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSubtasks(list: List<SubtaskEntity>)
 

@@ -226,6 +226,7 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, initialDate: String? = null, onC
                     Box(contentAlignment = Alignment.Center) { Text(emoji, fontSize = 28.sp) }
                 }
                 OutlinedTextField(
+                colors = fieldColors(),
                     value = title,
                     onValueChange = { title = it },
                     label = { Text(stringResource(R.string.task_title)) },
@@ -239,12 +240,13 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, initialDate: String? = null, onC
                     Text(
                         if (starred) "\u2605" else "\u2606",
                         fontSize = 28.sp,
-                        color = if (starred) Color(0xFFFFB300) else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (starred) Color(0xFFFFB300) else mutedOnBackdrop()
                     )
                 }
             }
 
             OutlinedTextField(
+                colors = fieldColors(),
                 value = notes,
                 onValueChange = { notes = it },
                 label = { Text(stringResource(R.string.notes)) },
@@ -277,17 +279,17 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, initialDate: String? = null, onC
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 val parsed = parseDate(dueDate)
-                OutlinedButton(onClick = { showDate = true }) {
+                OutlinedButton(onClick = { showDate = true }, colors = backdropOutlinedButtonColors()) {
                     Text(if (parsed != null) formatDate(parsed) else stringResource(R.string.set_date))
                 }
-                OutlinedButton(onClick = { showTime = true }, enabled = parsed != null) {
+                OutlinedButton(onClick = { showTime = true }, enabled = parsed != null, colors = backdropOutlinedButtonColors()) {
                     Text(dueMinutes?.let { formatTime(it) } ?: stringResource(R.string.set_time))
                 }
                 if (parsed != null && existing != null) {
                     TextButton(onClick = {
                         dueDate = null
                         dueMinutes = null
-                    }) {
+                    }, colors = backdropTextButtonColors()) {
                         Text(stringResource(R.string.remove_date))
                     }
                 }
@@ -298,7 +300,7 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, initialDate: String? = null, onC
                 Text(
                     stringResource(R.string.reminder_needs_date),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = mutedOnBackdrop()
                 )
             } else {
                 Row(
@@ -336,12 +338,12 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, initialDate: String? = null, onC
                     }
                 }
                 if (reminderMode == 2) {
-                    OutlinedButton(onClick = { showAlarmDialog = true }) {
+                    OutlinedButton(onClick = { showAlarmDialog = true }, colors = backdropOutlinedButtonColors()) {
                         Text("\uD83D\uDD0A " + stringResource(R.string.alarm_sound) + ": " + alarmLabel(alarmSound))
                     }
                 }
                 if (reminderMode == 2 && !Permissions.fullScreenAllowed(context)) {
-                    TextButton(onClick = { Permissions.openFullScreenSettings(context) }) {
+                    TextButton(onClick = { Permissions.openFullScreenSettings(context) }, colors = backdropTextButtonColors()) {
                         Text(stringResource(R.string.allow_fullscreen))
                     }
                 }
@@ -380,6 +382,7 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, initialDate: String? = null, onC
             }
             if (repeatType == 5) {
                 OutlinedTextField(
+                colors = fieldColors(),
                     value = intervalText,
                     onValueChange = { v -> intervalText = v.filter { it.isDigit() }.take(3) },
                     label = { Text(stringResource(R.string.repeat_every_days)) },
@@ -411,6 +414,7 @@ fun TaskEditor(taskId: Long, vm: MainViewModel, initialDate: String? = null, onC
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
+                colors = fieldColors(),
                     value = newSub,
                     onValueChange = { newSub = it },
                     placeholder = { Text(stringResource(R.string.add_subtask)) },

@@ -189,7 +189,10 @@ fun CalendarScreen(
                         DayTaskRow(
                             item = item,
                             onToggle = {
-                                if (!item.isDone) SoundPlayer.playCompletion(context)
+                                if (!item.isDone) {
+                                    SoundPlayer.playCompletion(context)
+                                    Celebration.fire(context)
+                                }
                                 vm.setDone(item.task.id, !item.isDone)
                             },
                             onOpen = { onOpen(item.task.id) }

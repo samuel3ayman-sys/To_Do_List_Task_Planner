@@ -182,4 +182,87 @@
     <string name="alarm_digital">Numérique</string>
     <string name="voice_language">Langue de la saisie vocale</string>
     <string name="voice_follow_app">Même langue que l\'application</string>
+
+    <!-- version 0.7.0 -->
+    <string name="clear_done">Supprimer toutes les terminées</string>
+    <string name="clear_done_title">Supprimer les tâches terminées ?</string>
+    <string name="clear_done_message">Les %1$d tâches terminées seront supprimées.</string>
+    <string name="snack_cleared">%1$d tâches supprimées</string>
+    <string name="celebrations">Célébrer les tâches terminées</string>
+    <string name="widget_more">+%1$d de plus</string>
+    <string name="bg_photo_short">Ma photo</string>
+    <string name="wp_gallery">Fonds d\'écran</string>
+    <string name="wp_match_theme">Appliquer aussi les couleurs assorties</string>
+    <string name="pack_desert">Désert</string>
+    <string name="pack_aurora">Aurore</string>
+    <string name="pack_neon">Ville néon</string>
+    <string name="pack_sakura">Cerisier en fleurs</string>
+    <string name="pack_galaxy">Galaxie</string>
+    <string name="pack_tropical">Tropical</string>
+    <string name="pack_autumn">Automne</string>
+    <string name="pack_lavender">Lavande</string>
+    <string name="pack_midnight">Pluie de minuit</string>
+    <string name="pack_mint">Menthe</string>
+    <string name="pack_slate">Ardoise</string>
+    <string name="wp_mountain_dawn">Aube en montagne</string>
+    <string name="wp_misty_forest">Forêt brumeuse</string>
+    <string name="wp_ocean_moon">Mer au clair de lune</string>
+    <string name="wp_desert_dunes">Dunes du désert</string>
+    <string name="wp_aurora_peaks">Sommets d\'aurore</string>
+    <string name="wp_city_night">Lumières de la ville</string>
+    <string name="wp_cherry_blossom">Cerisiers en fleurs</string>
+    <string name="wp_galaxy">Galaxie</string>
+    <string name="wp_snowy_pines">Pins enneigés</string>
+    <string name="wp_ramadan_night">Nuit du Ramadan</string>
+    <string name="wp_tropical_beach">Plage tropicale</string>
+    <string name="wp_autumn_hills">Collines d\'automne</string>
+    <string name="wp_lavender_field">Champ de lavande</string>
+    <string name="wp_rainy_night">Nuit pluvieuse</string>
+    <string name="wp_mint_waves">Vagues de menthe</string>
+    <string name="wp_slate_geometry">Facettes de cristal</string>
+    <string-array name="cheer_messages">
+        <item>🎉 Bravo !</item>
+        <item>⭐ Bien joué !</item>
+        <item>💪 Tu es en feu !</item>
+        <item>🚀 Et une de plus !</item>
+        <item>🌟 Super boulot !</item>
+        <item>✅ Dans la poche !</item>
+        <item>👏 Continue comme ça !</item>
+        <item>🏆 Tu es un champion !</item>
+        <item>😎 Du beau travail !</item>
+        <item>🔥 Rien ne t\'arrête !</item>
+        <item>💯 Parfait !</item>
+        <item>🥳 Excellent !</item>
+    </string-array>
+    <string-array name="cheer_all_done">
+        <item>🎊 Tout est fait ! Quelle journée !</item>
+        <item>🏆 Tout est terminé. Travail incroyable !</item>
+        <item>🌈 Liste vide ! Place à la détente.</item>
+        <item>👑 Maître des tâches ! Plus rien à faire.</item>
+        <item>🥳 Toutes les tâches faites. Tu es génial !</item>
+        <item>🌟 Tout est accompli. Sois fier de toi !</item>
+    </string-array>
+
+    <!-- more themes and wallpapers -->
+    <string name="pack_amoled">Noir pur (AMOLED)</string>
+    <string name="pack_cotton">Barbe à papa</string>
+    <string name="pack_sky">Bleu ciel</string>
+    <string name="pack_deepsea">Grands fonds</string>
+    <string name="pack_crystal">Cristal</string>
+    <string name="pack_bubblegum">Chewing-gum</string>
+    <string name="pack_jungle">Jungle</string>
+    <string name="pack_synthwave">Synthwave</string>
+    <string name="pack_zen">Sable zen</string>
+    <string name="wp_amoled_glow">Anneaux néon (AMOLED)</string>
+    <string name="wp_gradient_mesh">Dégradé doux</string>
+    <string name="wp_sunset_gradient">Coucher de soleil minimal</string>
+    <string name="wp_floating_islands">Îles flottantes</string>
+    <string name="wp_underwater_forest">Forêt sous-marine</string>
+    <string name="wp_crystal_cave">Grotte de cristal</string>
+    <string name="wp_y2k_chrome">Éclats Y2K</string>
+    <string name="wp_glass_orbs">Sphères de verre</string>
+    <string name="wp_planet_horizon">Horizon de planète</string>
+    <string name="wp_jungle_leaves">Feuilles de jungle</string>
+    <string name="wp_neon_grid">Grille rétro</string>
+    <string name="wp_zen_stones">Pierres zen</string>
 </resources>

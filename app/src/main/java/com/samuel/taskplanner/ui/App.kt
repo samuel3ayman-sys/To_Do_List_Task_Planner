@@ -202,7 +202,9 @@ fun PlannerApp(vm: MainViewModel, openTaskId: Long? = null, onOpenHandled: () ->
             )
         },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = if (LocalBackdrop.current.active) 0.88f else 1f)
+            ) {
                 titles.forEachIndexed { index, label ->
                     NavigationBarItem(
                         selected = tab == index,

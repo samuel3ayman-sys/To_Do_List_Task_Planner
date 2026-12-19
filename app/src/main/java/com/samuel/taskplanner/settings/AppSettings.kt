@@ -52,6 +52,9 @@ class AppSettings private constructor(context: Context) {
         private set
     var widgetShowAll by mutableStateOf(prefs.getBoolean("widget_all", false))
         private set
+    // confetti and a cheerful message when a task is marked done
+    var celebrations by mutableStateOf(prefs.getBoolean("celebrations", true))
+        private set
 
     private var emojiCounts by mutableStateOf(parseCounts(prefs.getString("emoji_counts", "") ?: ""))
 
@@ -121,6 +124,11 @@ class AppSettings private constructor(context: Context) {
     fun updateWeekStart(value: Int) {
         weekStart = value
         prefs.edit().putInt("week_start", value).apply()
+    }
+
+    fun updateCelebrations(value: Boolean) {
+        celebrations = value
+        prefs.edit().putBoolean("celebrations", value).apply()
     }
 
     fun updateWidgetShowAll(value: Boolean) {

@@ -209,4 +209,87 @@
     <string name="alarm_digital">Digital</string>
     <string name="voice_language">Voice input language</string>
     <string name="voice_follow_app">Same as the app</string>
+
+    <!-- version 0.7.0 -->
+    <string name="clear_done">Clear all done</string>
+    <string name="clear_done_title">Clear completed tasks?</string>
+    <string name="clear_done_message">This will delete all %1$d completed tasks.</string>
+    <string name="snack_cleared">%1$d tasks cleared</string>
+    <string name="celebrations">Celebrate completed tasks</string>
+    <string name="widget_more">+%1$d more</string>
+    <string name="bg_photo_short">My photo</string>
+    <string name="wp_gallery">Wallpapers</string>
+    <string name="wp_match_theme">Also apply the matching colors</string>
+    <string name="pack_desert">Desert</string>
+    <string name="pack_aurora">Aurora</string>
+    <string name="pack_neon">Neon City</string>
+    <string name="pack_sakura">Cherry Blossom</string>
+    <string name="pack_galaxy">Galaxy</string>
+    <string name="pack_tropical">Tropical</string>
+    <string name="pack_autumn">Autumn</string>
+    <string name="pack_lavender">Lavender</string>
+    <string name="pack_midnight">Midnight Rain</string>
+    <string name="pack_mint">Mint</string>
+    <string name="pack_slate">Slate</string>
+    <string name="wp_mountain_dawn">Mountain Dawn</string>
+    <string name="wp_misty_forest">Misty Forest</string>
+    <string name="wp_ocean_moon">Moonlit Sea</string>
+    <string name="wp_desert_dunes">Desert Dunes</string>
+    <string name="wp_aurora_peaks">Aurora Peaks</string>
+    <string name="wp_city_night">City Lights</string>
+    <string name="wp_cherry_blossom">Cherry Blossom</string>
+    <string name="wp_galaxy">Galaxy</string>
+    <string name="wp_snowy_pines">Snowy Pines</string>
+    <string name="wp_ramadan_night">Ramadan Night</string>
+    <string name="wp_tropical_beach">Tropical Beach</string>
+    <string name="wp_autumn_hills">Autumn Hills</string>
+    <string name="wp_lavender_field">Lavender Field</string>
+    <string name="wp_rainy_night">Rainy Night</string>
+    <string name="wp_mint_waves">Mint Waves</string>
+    <string name="wp_slate_geometry">Crystal Facets</string>
+    <string-array name="cheer_messages">
+        <item>🎉 Great job!</item>
+        <item>⭐ Well done!</item>
+        <item>💪 You\'re on fire!</item>
+        <item>🚀 Another one down!</item>
+        <item>🌟 Awesome work!</item>
+        <item>✅ Nailed it!</item>
+        <item>👏 Keep it up!</item>
+        <item>🏆 You\'re a champion!</item>
+        <item>😎 Smooth work!</item>
+        <item>🔥 Unstoppable!</item>
+        <item>💯 Perfect!</item>
+        <item>🥳 Way to go!</item>
+    </string-array>
+    <string-array name="cheer_all_done">
+        <item>🎊 All done! You crushed it today!</item>
+        <item>🏆 Everything finished. Amazing work!</item>
+        <item>🌈 Clean slate! Time to relax.</item>
+        <item>👑 Task master! Nothing left to do.</item>
+        <item>🥳 Every task done. You\'re incredible!</item>
+        <item>🌟 Fully complete. Be proud of yourself!</item>
+    </string-array>
+
+    <!-- more themes and wallpapers -->
+    <string name="pack_amoled">Pure Black (AMOLED)</string>
+    <string name="pack_cotton">Cotton Candy</string>
+    <string name="pack_sky">Sky Blue</string>
+    <string name="pack_deepsea">Deep Sea</string>
+    <string name="pack_crystal">Crystal</string>
+    <string name="pack_bubblegum">Bubblegum</string>
+    <string name="pack_jungle">Jungle</string>
+    <string name="pack_synthwave">Synthwave</string>
+    <string name="pack_zen">Zen Sand</string>
+    <string name="wp_amoled_glow">Neon Rings (AMOLED)</string>
+    <string name="wp_gradient_mesh">Soft Mesh</string>
+    <string name="wp_sunset_gradient">Minimal Sunset</string>
+    <string name="wp_floating_islands">Floating Islands</string>
+    <string name="wp_underwater_forest">Underwater Forest</string>
+    <string name="wp_crystal_cave">Crystal Cave</string>
+    <string name="wp_y2k_chrome">Y2K Sparkle</string>
+    <string name="wp_glass_orbs">Glass Orbs</string>
+    <string name="wp_planet_horizon">Planet Horizon</string>
+    <string name="wp_jungle_leaves">Jungle Leaves</string>
+    <string name="wp_neon_grid">Retro Sunset Grid</string>
+    <string name="wp_zen_stones">Zen Stones</string>
 </resources>

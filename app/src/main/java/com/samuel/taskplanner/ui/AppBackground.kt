@@ -7,10 +7,13 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -28,6 +31,27 @@ import kotlin.random.Random
 
 fun backgroundFile(context: Context): File = File(context.filesDir, "background.jpg")
 
+// What screens need to know to stay readable on top of a wallpaper.
+// active = a wallpaper or pattern is showing, text / muted = colours for text drawn straight on it.
+class BackdropInfo(val active: Boolean, val text: Color, val muted: Color)
+
+val LocalBackdrop = staticCompositionLocalOf { BackdropInfo(false, Color.Unspecified, Color.Unspecified) }
+
+// Colour for small guidance text that sits directly on the background (not inside a card).
+@Composable
+fun mutedOnBackdrop(): Color {
+    val backdrop = LocalBackdrop.current
+    return if (backdrop.active) backdrop.muted else MaterialTheme.colorScheme.onSurfaceVariant
+}
+
+// Colour for a star or other icon drawn straight on the background.
+@Composable
+fun iconOnBackdrop(): Color = mutedOnBackdrop()
+
+private class LoadedBackground(val bitmap: ImageBitmap, val brightness: Float)
+
+private fun Color.brightness(): Float = 0.299f * red + 0.587f * green + 0.114f * blue
+
 @Composable
 fun AppBackground(content: @Composable () -> Unit) {
     val context = LocalContext.current
@@ -35,37 +59,79 @@ fun AppBackground(content: @Composable () -> Unit) {
     val type = settings.backgroundType
     val version = settings.backgroundVersion
     val colors = MaterialTheme.colorScheme
-    val image by produceState<ImageBitmap?>(initialValue = null, type, version) {
-        value = if (type == "image") {
+    val wallpaper = wallpaperForType(type)
+    val loaded by produceState<LoadedBackground?>(initialValue = null, type, version) {
+        value = if (type == "image" || wallpaper != null) {
             withContext(Dispatchers.IO) {
-                BitmapFactory.decodeFile(backgroundFile(context).path)?.asImageBitmap()
+                val bitmap = if (wallpaper != null) {
+                    decodeWallpaper(context, wallpaper.resId, 1)
+                } else {
+                    BitmapFactory.decodeFile(backgroundFile(context).path)
+                }
+                bitmap?.let { LoadedBackground(it.asImageBitmap(), averageBrightness(it)) }
             }
         } else {
             null
         }
     }
-    Box(Modifier.fillMaxSize().background(colors.background)) {
-        when (type) {
-            "image" -> {
-                val bitmap = image
-                if (bitmap != null) {
-                    Image(
-                        bitmap = bitmap,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
+
+    val active = type != "none"
+    val image = loaded
+    // How bright the background is, so we can pick light or dark text for it.
+    val brightness: Float? = when {
+        !active -> null
+        type == "image" || wallpaper != null -> image?.brightness
+        type == "snow" -> 0.82f
+        type == "stars" -> 0.10f
+        type == "aurora" -> 0.30f
+        else -> lerpColor(colors.background, colors.primary, 0.22f).brightness()
+    }
+    val userDim = if (active) settings.backgroundDim else 0f
+    var dim = userDim
+    var info = BackdropInfo(active, colors.onBackground, colors.onSurfaceVariant)
+    if (brightness != null) {
+        val afterDim = brightness * (1f - userDim)
+        if (afterDim < 0.5f) {
+            // dark picture: white text, and darken a little more if the picture is still fairly bright
+            if (brightness > 0.3f) dim = maxOf(userDim, 1f - 0.3f / brightness).coerceAtMost(0.75f)
+            info = BackdropInfo(true, Color.White, Color.White.copy(alpha = 0.82f))
+        } else {
+            info = BackdropInfo(true, Color(0xFF111827), Color(0xFF374151))
+        }
+    }
+
+    CompositionLocalProvider(LocalBackdrop provides info, LocalContentColor provides info.text) {
+        Box(Modifier.fillMaxSize().background(colors.background)) {
+            when {
+                type == "image" || wallpaper != null -> {
+                    if (image != null) {
+                        Image(
+                            bitmap = image.bitmap,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
+                type == "gradient" || type == "snow" || type == "stars" || type == "aurora" ->
+                    PatternBackground(type, colors.primary, colors.background)
+                else -> {}
             }
-            "gradient", "snow", "stars", "aurora" -> PatternBackground(type, colors.primary, colors.background)
-            else -> {}
+            if (active && dim > 0f) {
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
+            }
+            content()
+            CelebrationOverlay()
         }
-        if (type != "none") {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = settings.backgroundDim)))
-        }
-        content()
     }
 }
+
+private fun lerpColor(a: Color, b: Color, f: Float): Color = Color(
+    red = a.red + (b.red - a.red) * f,
+    green = a.green + (b.green - a.green) * f,
+    blue = a.blue + (b.blue - a.blue) * f,
+    alpha = 1f
+)
 
 @Composable
 private fun PatternBackground(type: String, primary: Color, base: Color) {

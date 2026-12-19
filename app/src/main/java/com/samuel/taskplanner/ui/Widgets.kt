@@ -10,6 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.TextFieldColors
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,13 +50,18 @@ fun GradientTopBar(
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     val colors = LocalHeaderColors.current
+    val backdrop = LocalBackdrop.current
+    // On top of a wallpaper the header is see-through and square, so the picture is never cut off.
+    val brush = if (backdrop.active) {
+        Brush.horizontalGradient(colors.map { it.copy(alpha = 0.78f) })
+    } else {
+        Brush.horizontalGradient(colors)
+    }
+    val shape = if (backdrop.active) RectangleShape else RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                Brush.horizontalGradient(colors),
-                RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
-            )
+            .background(brush, shape)
     ) {
         TopAppBar(
             title = title,
@@ -89,9 +100,28 @@ fun ActionChip(label: String, onClick: () -> Unit) {
         onClick = onClick,
         label = { Text(label, fontSize = 16.sp, fontWeight = FontWeight.Medium) },
         modifier = Modifier.height(44.dp),
-        shape = RoundedCornerShape(22.dp)
+        shape = RoundedCornerShape(22.dp),
+        colors = AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.surface)
     )
 }
+
+// Text fields get a solid background so typed text is readable on any wallpaper.
+@Composable
+fun fieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = MaterialTheme.colorScheme.surface,
+    unfocusedContainerColor = MaterialTheme.colorScheme.surface
+)
+
+// Buttons that sit straight on a wallpaper get a solid background too.
+@Composable
+fun backdropTextButtonColors(): ButtonColors = ButtonDefaults.textButtonColors(
+    containerColor = if (LocalBackdrop.current.active) MaterialTheme.colorScheme.surface else Color.Transparent
+)
+
+@Composable
+fun backdropOutlinedButtonColors(): ButtonColors = ButtonDefaults.outlinedButtonColors(
+    containerColor = if (LocalBackdrop.current.active) MaterialTheme.colorScheme.surface else Color.Transparent
+)
 
 @Composable
 fun ProgressLine(fraction: Float, color: Color, modifier: Modifier = Modifier, thickness: Int = 5) {

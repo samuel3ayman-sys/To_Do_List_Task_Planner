@@ -182,4 +182,87 @@
     <string name="alarm_digital">डिजिटल</string>
     <string name="voice_language">वॉइस इनपुट की भाषा</string>
     <string name="voice_follow_app">ऐप की भाषा के अनुसार</string>
+
+    <!-- version 0.7.0 -->
+    <string name="clear_done">सभी पूरे काम हटाएं</string>
+    <string name="clear_done_title">पूरे किए गए काम हटाएं?</string>
+    <string name="clear_done_message">सभी %1$d पूरे किए गए काम हट जाएंगे।</string>
+    <string name="snack_cleared">%1$d काम हटाए गए</string>
+    <string name="celebrations">काम पूरा होने पर जश्न</string>
+    <string name="widget_more">+%1$d और</string>
+    <string name="bg_photo_short">मेरी फोटो</string>
+    <string name="wp_gallery">वॉलपेपर</string>
+    <string name="wp_match_theme">मेल खाते रंग भी लगाएं</string>
+    <string name="pack_desert">रेगिस्तान</string>
+    <string name="pack_aurora">ऑरोरा</string>
+    <string name="pack_neon">नियॉन सिटी</string>
+    <string name="pack_sakura">चेरी ब्लॉसम</string>
+    <string name="pack_galaxy">गैलेक्सी</string>
+    <string name="pack_tropical">ट्रॉपिकल</string>
+    <string name="pack_autumn">पतझड़</string>
+    <string name="pack_lavender">लैवेंडर</string>
+    <string name="pack_midnight">आधी रात की बारिश</string>
+    <string name="pack_mint">पुदीना</string>
+    <string name="pack_slate">स्लेट</string>
+    <string name="wp_mountain_dawn">पहाड़ों की सुबह</string>
+    <string name="wp_misty_forest">धुंध भरा जंगल</string>
+    <string name="wp_ocean_moon">चांदनी में समुद्र</string>
+    <string name="wp_desert_dunes">रेगिस्तानी टीले</string>
+    <string name="wp_aurora_peaks">ऑरोरा की चोटियां</string>
+    <string name="wp_city_night">शहर की रोशनी</string>
+    <string name="wp_cherry_blossom">चेरी के फूल</string>
+    <string name="wp_galaxy">गैलेक्सी</string>
+    <string name="wp_snowy_pines">बर्फीले चीड़</string>
+    <string name="wp_ramadan_night">रमज़ान की रात</string>
+    <string name="wp_tropical_beach">ट्रॉपिकल बीच</string>
+    <string name="wp_autumn_hills">पतझड़ की पहाड़ियां</string>
+    <string name="wp_lavender_field">लैवेंडर का खेत</string>
+    <string name="wp_rainy_night">बारिश की रात</string>
+    <string name="wp_mint_waves">पुदीना लहरें</string>
+    <string name="wp_slate_geometry">क्रिस्टल फलक</string>
+    <string-array name="cheer_messages">
+        <item>🎉 शाबाश!</item>
+        <item>⭐ बहुत बढ़िया!</item>
+        <item>💪 आप तो कमाल हैं!</item>
+        <item>🚀 एक और काम पूरा!</item>
+        <item>🌟 शानदार काम!</item>
+        <item>✅ कर दिखाया!</item>
+        <item>👏 ऐसे ही चलते रहो!</item>
+        <item>🏆 आप चैंपियन हैं!</item>
+        <item>😎 क्या बात है!</item>
+        <item>🔥 आपको कोई नहीं रोक सकता!</item>
+        <item>💯 एकदम परफेक्ट!</item>
+        <item>🥳 वाह, बहुत खूब!</item>
+    </string-array>
+    <string-array name="cheer_all_done">
+        <item>🎊 सब पूरा! आज आपने कमाल कर दिया!</item>
+        <item>🏆 सारे काम खत्म। बेहतरीन!</item>
+        <item>🌈 सूची खाली! अब आराम का समय।</item>
+        <item>👑 टास्क मास्टर! कुछ भी बाकी नहीं।</item>
+        <item>🥳 सारे टास्क पूरे। आप अद्भुत हैं!</item>
+        <item>🌟 सब कुछ पूरा। खुद पर गर्व करें!</item>
+    </string-array>
+
+    <!-- more themes and wallpapers -->
+    <string name="pack_amoled">शुद्ध काला (AMOLED)</string>
+    <string name="pack_cotton">कॉटन कैंडी</string>
+    <string name="pack_sky">आसमानी नीला</string>
+    <string name="pack_deepsea">गहरा समुद्र</string>
+    <string name="pack_crystal">क्रिस्टल</string>
+    <string name="pack_bubblegum">बबलगम</string>
+    <string name="pack_jungle">जंगल</string>
+    <string name="pack_synthwave">सिंथवेव</string>
+    <string name="pack_zen">ज़ेन रेत</string>
+    <string name="wp_amoled_glow">नियॉन रिंग्स (AMOLED)</string>
+    <string name="wp_gradient_mesh">मुलायम ग्रेडिएंट</string>
+    <string name="wp_sunset_gradient">सादा सूर्यास्त</string>
+    <string name="wp_floating_islands">तैरते द्वीप</string>
+    <string name="wp_underwater_forest">पानी के नीचे का जंगल</string>
+    <string name="wp_crystal_cave">क्रिस्टल गुफा</string>
+    <string name="wp_y2k_chrome">Y2K चमक</string>
+    <string name="wp_glass_orbs">कांच के गोले</string>
+    <string name="wp_planet_horizon">ग्रह का क्षितिज</string>
+    <string name="wp_jungle_leaves">जंगल के पत्ते</string>
+    <string name="wp_neon_grid">रेट्रो सूर्यास्त ग्रिड</string>
+    <string name="wp_zen_stones">ज़ेन पत्थर</string>
 </resources>

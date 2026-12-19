@@ -256,7 +256,10 @@ fun TaskDetailScreen(taskId: Long, vm: MainViewModel, onBack: () -> Unit, onEdit
 
             Button(
                 onClick = {
-                    if (!done) SoundPlayer.playCompletion(context)
+                    if (!done) {
+                        SoundPlayer.playCompletion(context)
+                        Celebration.fire(context)
+                    }
                     vm.setDone(task.id, !done)
                     if (!done) onBack()
                 },

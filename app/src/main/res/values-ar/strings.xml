@@ -182,4 +182,87 @@
     <string name="alarm_digital">رقمي</string>
     <string name="voice_language">لغة الإدخال الصوتي</string>
     <string name="voice_follow_app">نفس لغة التطبيق</string>
+
+    <!-- version 0.7.0 -->
+    <string name="clear_done">حذف كل المهام المنجزة</string>
+    <string name="clear_done_title">حذف المهام المنجزة؟</string>
+    <string name="clear_done_message">سيتم حذف كل المهام المنجزة وعددها %1$d.</string>
+    <string name="snack_cleared">تم حذف %1$d مهمة</string>
+    <string name="celebrations">احتفال عند إنجاز المهمة</string>
+    <string name="widget_more">+%1$d أخرى</string>
+    <string name="bg_photo_short">صورتي</string>
+    <string name="wp_gallery">خلفيات</string>
+    <string name="wp_match_theme">طبّق ألوان السمة المناسبة أيضاً</string>
+    <string name="pack_desert">الصحراء</string>
+    <string name="pack_aurora">الشفق القطبي</string>
+    <string name="pack_neon">مدينة النيون</string>
+    <string name="pack_sakura">زهر الكرز</string>
+    <string name="pack_galaxy">المجرة</string>
+    <string name="pack_tropical">استوائي</string>
+    <string name="pack_autumn">الخريف</string>
+    <string name="pack_lavender">الخزامى</string>
+    <string name="pack_midnight">مطر منتصف الليل</string>
+    <string name="pack_mint">النعناع</string>
+    <string name="pack_slate">رمادي أردوازي</string>
+    <string name="wp_mountain_dawn">فجر الجبال</string>
+    <string name="wp_misty_forest">غابة الضباب</string>
+    <string name="wp_ocean_moon">بحر القمر</string>
+    <string name="wp_desert_dunes">كثبان الصحراء</string>
+    <string name="wp_aurora_peaks">قمم الشفق</string>
+    <string name="wp_city_night">أضواء المدينة</string>
+    <string name="wp_cherry_blossom">زهر الكرز</string>
+    <string name="wp_galaxy">المجرة</string>
+    <string name="wp_snowy_pines">صنوبر الثلج</string>
+    <string name="wp_ramadan_night">ليلة رمضان</string>
+    <string name="wp_tropical_beach">شاطئ استوائي</string>
+    <string name="wp_autumn_hills">تلال الخريف</string>
+    <string name="wp_lavender_field">حقل الخزامى</string>
+    <string name="wp_rainy_night">ليلة ماطرة</string>
+    <string name="wp_mint_waves">أمواج النعناع</string>
+    <string name="wp_slate_geometry">أوجه بلورية</string>
+    <string-array name="cheer_messages">
+        <item>🎉 أحسنت!</item>
+        <item>⭐ عمل رائع!</item>
+        <item>💪 أنت مشتعل بالحماس!</item>
+        <item>🚀 مهمة أخرى أنجزتها!</item>
+        <item>🌟 عمل ممتاز!</item>
+        <item>✅ أنجزتها بإتقان!</item>
+        <item>👏 استمر هكذا!</item>
+        <item>🏆 أنت بطل!</item>
+        <item>😎 أداء رائع!</item>
+        <item>🔥 لا شيء يوقفك!</item>
+        <item>💯 ممتاز!</item>
+        <item>🥳 برافو عليك!</item>
+    </string-array>
+    <string-array name="cheer_all_done">
+        <item>🎊 أنهيت كل شيء! يوم رائع!</item>
+        <item>🏆 اكتملت كل المهام. عمل مذهل!</item>
+        <item>🌈 قائمة نظيفة! حان وقت الراحة.</item>
+        <item>👑 سيد المهام! لا شيء متبقٍّ.</item>
+        <item>🥳 أنجزت كل المهام. أنت مذهل!</item>
+        <item>🌟 اكتمل كل شيء. افتخر بنفسك!</item>
+    </string-array>
+
+    <!-- more themes and wallpapers -->
+    <string name="pack_amoled">أسود نقي (AMOLED)</string>
+    <string name="pack_cotton">غزل البنات</string>
+    <string name="pack_sky">أزرق السماء</string>
+    <string name="pack_deepsea">أعماق البحر</string>
+    <string name="pack_crystal">كريستال</string>
+    <string name="pack_bubblegum">علكة وردية</string>
+    <string name="pack_jungle">الأدغال</string>
+    <string name="pack_synthwave">سينثويف</string>
+    <string name="pack_zen">رمل الزِّن</string>
+    <string name="wp_amoled_glow">حلقات نيون (AMOLED)</string>
+    <string name="wp_gradient_mesh">تدرج ناعم</string>
+    <string name="wp_sunset_gradient">غروب بسيط</string>
+    <string name="wp_floating_islands">جزر عائمة</string>
+    <string name="wp_underwater_forest">غابة تحت الماء</string>
+    <string name="wp_crystal_cave">كهف الكريستال</string>
+    <string name="wp_y2k_chrome">لمعان Y2K</string>
+    <string name="wp_glass_orbs">كرات زجاجية</string>
+    <string name="wp_planet_horizon">أفق الكوكب</string>
+    <string name="wp_jungle_leaves">أوراق الأدغال</string>
+    <string name="wp_neon_grid">شبكة الغروب الرجعية</string>
+    <string name="wp_zen_stones">أحجار الزِّن</string>
 </resources>

@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,9 +47,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -109,12 +112,14 @@ fun TasksScreen(
     var filter by rememberSaveable { mutableLongStateOf(FILTER_ALL) }
     var completing by remember { mutableStateOf(setOf<Long>()) }
     var showCategories by remember { mutableStateOf(false) }
+    var confirmClear by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
     val completedMsg = stringResource(R.string.snack_completed)
     val deletedMsg = stringResource(R.string.snack_deleted)
     val undoLabel = stringResource(R.string.undo)
+    val clearedTemplate = stringResource(R.string.snack_cleared)
 
     LaunchedEffect(categories) {
         if (categories.isNotEmpty() && filter >= 0 && categories.none { it.id == filter }) {
@@ -137,6 +142,8 @@ fun TasksScreen(
     fun complete(item: TaskItem) {
         val id = item.task.id
         SoundPlayer.playCompletion(context)
+        // the last open task gets the bigger party
+        Celebration.fire(context, allDone = items.count { it.task.completedAt == null } <= 1)
         completing = completing + id
         scope.launch {
             delay(420)
@@ -221,6 +228,22 @@ fun TasksScreen(
             }
         }
 
+        if (subTab == 1 && doneCount > 0) {
+            OutlinedButton(
+                onClick = { confirmClear = true },
+                shape = RoundedCornerShape(22.dp),
+                colors = backdropOutlinedButtonColors(),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp).height(44.dp)
+            ) {
+                Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(
+                    "  " + stringResource(R.string.clear_done),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
+
         if (shown.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val message = when {
@@ -232,7 +255,7 @@ fun TasksScreen(
                     Text("\u2728", fontSize = 44.sp)
                     Text(
                         stringResource(message),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = mutedOnBackdrop(),
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp)
                     )
@@ -269,6 +292,25 @@ fun TasksScreen(
 
     if (showCategories) {
         CategoryManagerDialog(vm = vm, categories = categories, onDismiss = { showCategories = false })
+    }
+
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(stringResource(R.string.clear_done_title)) },
+            text = { Text(stringResource(R.string.clear_done_message, doneCount)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmClear = false
+                    val count = doneCount
+                    vm.clearDone()
+                    showUndo(String.format(clearedTemplate, count)) { vm.undoClearDone() }
+                }) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
     }
 }
 

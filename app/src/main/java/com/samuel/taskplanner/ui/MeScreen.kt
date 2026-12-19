@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -48,6 +49,9 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 private val BAR_GREEN = Color(0xFF2E9E5B)
+private val LABEL_HEIGHT = 20.dp
+private val BAR_MAX_HEIGHT = 150.dp
+private val CHART_HEIGHT = LABEL_HEIGHT + BAR_MAX_HEIGHT
 
 @Composable
 fun MeScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
@@ -134,7 +138,7 @@ fun MeScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(160.dp),
+                        .height(CHART_HEIGHT),
                     horizontalArrangement = Arrangement.spacedBy(gap)
                 ) {
                     stats.forEachIndexed { i, st ->
@@ -147,17 +151,39 @@ fun MeScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
                             else -> base.copy(alpha = 0.5f)
                         }
                         val fraction = if (st.total == 0) 0.02f else (st.percent / 100f).coerceAtLeast(0.04f)
-                        Box(
+                        // The percentage is written above every bar in the 7 day view,
+                        // and above the selected bar in the 30 day view (bars are too thin for all of them).
+                        val showLabel = st.total > 0 && (rangeDays == 7 || isSelected)
+                        Column(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
                                 .clickable { selectedOffset = offset },
-                            contentAlignment = Alignment.BottomCenter
+                            verticalArrangement = Arrangement.Bottom,
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .fillMaxHeight(fraction)
+                                    .height(LABEL_HEIGHT),
+                                contentAlignment = Alignment.BottomCenter
+                            ) {
+                                if (showLabel) {
+                                    Text(
+                                        st.percent.toString() + "%",
+                                        modifier = Modifier.wrapContentWidth(unbounded = true),
+                                        fontSize = if (rangeDays == 7) 12.sp else 11.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        softWrap = false,
+                                        maxLines = 1,
+                                        color = if (isSelected) base else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(BAR_MAX_HEIGHT * fraction)
                                     .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
                                     .background(color)
                             )

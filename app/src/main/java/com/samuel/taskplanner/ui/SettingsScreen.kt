@@ -135,8 +135,6 @@ fun SettingsScreen(onBack: () -> Unit) {
             ""
         }
     }
-    val notificationsOk = Permissions.notificationsAllowed(context)
-    val fullScreenOk = Permissions.fullScreenAllowed(context)
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
@@ -227,7 +225,9 @@ fun SettingsScreen(onBack: () -> Unit) {
                 ChoiceRow(stringResource(R.string.theme_pack), packName) { dialog = "pack" }
                 ChoiceRow(
                     stringResource(R.string.background),
-                    backgroundLabels.first { it.first == settings.backgroundType }.second
+                    wallpaperForType(settings.backgroundType)?.let { stringResource(it.nameRes) }
+                        ?: backgroundLabels.firstOrNull { it.first == settings.backgroundType }?.second
+                        ?: ""
                 ) { dialog = "bg" }
                 if (settings.backgroundType != "none") {
                     Text(stringResource(R.string.bg_dim), style = MaterialTheme.typography.bodyMedium)
@@ -238,6 +238,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                     )
                 }
                 SwitchRow(stringResource(R.string.compact_cards), settings.compactCards) { settings.updateCompactCards(it) }
+                SwitchRow(stringResource(R.string.celebrations), settings.celebrations) { settings.updateCelebrations(it) }
                 ChoiceRow(
                     stringResource(R.string.week_start),
                     weekOptions.first { it.first == settings.weekStart }.second
@@ -272,50 +273,6 @@ fun SettingsScreen(onBack: () -> Unit) {
                     stringResource(R.string.voice_language),
                     voiceOptions.first { it.first == settings.voiceLanguage }.second
                 ) { dialog = "voice" }
-            }
-
-            Section(stringResource(R.string.settings_reminders)) {
-                Text(
-                    (if (notificationsOk) "\u2705 " else "\u26A0\uFE0F ") +
-                        stringResource(if (notificationsOk) R.string.status_notifications_on else R.string.status_notifications_off)
-                )
-                Text(
-                    (if (fullScreenOk) "\u2705 " else "\u26A0\uFE0F ") +
-                        stringResource(if (fullScreenOk) R.string.status_fullscreen_on else R.string.status_fullscreen_off)
-                )
-                OutlinedButton(
-                    onClick = { Permissions.openNotificationSettings(context) },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.btn_notification_settings)) }
-                if (!fullScreenOk) {
-                    OutlinedButton(
-                        onClick = { Permissions.openFullScreenSettings(context) },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text(stringResource(R.string.allow_fullscreen)) }
-                }
-                OutlinedButton(
-                    onClick = { Permissions.openBatterySettings(context) },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.btn_battery_settings)) }
-                Button(
-                    onClick = {
-                        ReminderScheduler.scheduleTest(context, 2)
-                        Toast.makeText(context, R.string.test_scheduled, Toast.LENGTH_LONG).show()
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.btn_test_alarm)) }
-                OutlinedButton(
-                    onClick = {
-                        ReminderScheduler.scheduleTest(context, 1)
-                        Toast.makeText(context, R.string.test_scheduled, Toast.LENGTH_LONG).show()
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.btn_test_notification)) }
-                Text(
-                    stringResource(R.string.settings_reminders_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
 
             Section(stringResource(R.string.section_widget)) {
@@ -378,16 +335,15 @@ fun SettingsScreen(onBack: () -> Unit) {
                 }
             }
         )
-        "bg" -> ChoiceDialog(
-            title = stringResource(R.string.background),
-            options = backgroundLabels,
-            selected = settings.backgroundType,
-            onSelect = {
-                if (it == "image") {
-                    photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                } else {
-                    settings.updateBackground(it)
-                }
+        "bg" -> BackgroundPickerDialog(
+            current = settings.backgroundType,
+            onSimple = { settings.updateBackground(it) },
+            onPhoto = {
+                photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
+            onWallpaper = { wp, applyTheme ->
+                settings.updateBackground(WP_PREFIX + wp.id)
+                if (applyTheme) settings.updateThemePack(wp.themeId)
             },
             onDismiss = { dialog = "" }
         )

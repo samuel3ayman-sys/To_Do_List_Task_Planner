@@ -33,6 +33,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private var lastDeleted: TaskItem? = null
+    private var lastClearedDone: List<TaskItem> = emptyList()
     private val spawned = mutableMapOf<Long, Long>()
     private val appContext = app.applicationContext
 
@@ -112,6 +113,31 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             ReminderScheduler.schedule(appContext, deleted.task)
             lastDeleted = null
+        }
+    }
+
+    // Removes every completed task. Kept in memory so the Undo button can bring them back.
+    fun clearDone() {
+        val doneItems = items.value.filter { it.isDone }
+        if (doneItems.isEmpty()) return
+        lastClearedDone = doneItems
+        viewModelScope.launch {
+            doneItems.forEach { ReminderScheduler.cancel(appContext, it.task.id) }
+            dao.deleteAllDone()
+        }
+    }
+
+    fun undoClearDone() {
+        val cleared = lastClearedDone
+        if (cleared.isEmpty()) return
+        lastClearedDone = emptyList()
+        viewModelScope.launch {
+            db.withTransaction {
+                cleared.forEach { item ->
+                    dao.insertTask(item.task)
+                    if (item.subtasks.isNotEmpty()) dao.insertSubtasks(item.subtasks)
+                }
+            }
         }
     }
 
