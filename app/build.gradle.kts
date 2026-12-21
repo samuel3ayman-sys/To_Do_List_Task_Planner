@@ -13,12 +13,12 @@ val versionProps = Properties().apply {
 
 android {
     namespace = "com.samuel.taskplanner"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.samuel.taskplanner"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = versionProps.getProperty("VERSION_CODE").trim().toInt()
         versionName = versionProps.getProperty("VERSION_NAME").trim()
     }
@@ -59,6 +59,12 @@ android {
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
+    }
+    // The app has its own language switch, so the store must not strip languages from the bundle.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"

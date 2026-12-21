@@ -8,4 +8,6 @@ local.properties
 github_secret_*.txt
 *.zip
 *.apk
+*.md
 *.py
+/store

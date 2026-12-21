@@ -1,4 +1,4 @@
-# To Do List Task Planner (version 0.7.1)
+# To Do List Task Planner (version 0.7.2)
 
 Native Android app (Kotlin + Jetpack Compose). Built in the cloud by GitHub Actions.
 Package name: com.samuel.taskplanner   Version file: version.properties
@@ -58,3 +58,14 @@ confetti and encouraging words when a task is done (can be switched off in Setti
 
 0.7.1 adds 12 more wallpapers (28 in total) in the most popular styles (AMOLED black, soft gradients,
 floating islands, underwater, crystals, Y2K, glass, planet, jungle, retro grid, zen) and 9 more themes (25 in total).
+
+## Publishing to the stores (0.7.2)
+
+Every build on GitHub now makes two files: the `.apk` (Samsung, Xiaomi, Vivo, OPPO, Huawei and other stores) and the `.aab` (Google Play).
+The app targets Android 16 (API 36), the level Google Play requires from 31 August 2026.
+
+1. Put your real email address in `docs/privacy-policy.html` (replace `YOUR-EMAIL@example.com`).
+2. Publish the policy as a link: on GitHub open Settings > Pages, choose "Deploy from a branch", branch `main`, folder `/docs`.
+   The link will be `https://YOUR-USER.github.io/YOUR-REPO/privacy-policy.html`.
+3. Open `store/STORE_LISTING.md` for descriptions, form answers and permission explanations. The icon and banner are in `store/`.
+4. Keep the same signing key for ever. Back up the `.p12` file and password: losing them means you cannot update the app.
